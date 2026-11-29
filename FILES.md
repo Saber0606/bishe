@@ -29,6 +29,7 @@
 | `01-single-body-validation/gate1a-verification-report-brief.docx` | 上条报告的 `.docx` 原件（132,150 B，2026-11-13 经网页上传补入，与 `.md` 转存版同目录并存） |
 | `01-single-body-validation/output/FUTI_LOWFREQ.LIS` | 整体单体模型（阶段 1A）AQWA 实跑输出原件（5,095,547 B，AQWA-Line 2022 R1，2026-11-08 运行；2026-11-13 由 Saber 补交）：5,454 面元、排水量 20,157.8 m³、K33 4.46027×10⁶，与 GATE 1A 基准逐项吻合；含 FK / 绕射 / 合并三套激励力表，是 GATE-A 相位修正符号裁决的外部基准（见 `03-multibody-19body/gate-a-verification/sign-adjudication-record.md`） |
 | `01-single-body-validation/output/futi_lowfreq.dat` | 上条运行的 AQWA 输入 Deck 原件（927,444 B，2026-11-13 由 Saber 补交） |
+| `01-single-body-validation/mesh-convergence-task.md` | 网格收敛性（空间面元）验证任务书（2026-11-28 下达，待执行）：现行模型从未做空间网格收敛（单网格 DIFF 5,454/总单元 6,943 全程未换），本任务在整体单体上补粗（尺寸 ×1.4，DIFF ~2,800）/细（×0.7，DIFF ~10,000–11,000）两档重划重跑，与现行中档三档互比；含 .db 副本纪律、复现测试（须对上 5,454/6,943）、ACLEAR 操作与 ESIZE/LESIZE 判别、新 dat 只取 Deck 01/02 其余逐字抄回规则、预设判据（细 vs 中：积分量 <1%、附加质量 <2%、固有频率 <1% + 三档单调性）、交付物回传路径（记录 `mesh-convergence-record.md` + 两档 dat/LIS 入 `output/`）与青的独立验收口径；执行者为 Saber 指定的本地 AI，.db 不回传公开仓 |
 
 ## 02-two-body-segmentation（阶段 2：二体切分）
 
