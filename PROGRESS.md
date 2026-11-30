@@ -272,3 +272,15 @@ V2.5 时点（2026-11-09）总体约 30%，当时处于阶段 3 入口。
 - **背景核查（2026-11-23 对话查清）**：现行模型从未做过空间网格收敛性分析——全程单张网格（DIFF 5,454、总单元 6,943），16 体切分只是把同一张网格的面元重新分给 16 个体，GATE-A/GATE-B 验的是切分无损、不是网格细度。已有的三项不算数：网格适用频率上限检查（2.378 > 2.10 rad/s）、GATE 1A 对 NREL 基准 15 项对照、频率分辨率收敛（Δω=0.0005、抽查 0.00025，属阻尼 A/B 试验）。
 - **决定（Saber 2026-11-28）**：按最小版执行——只在整体单体上补粗/细两档：粗档面元尺寸 ×约 1.4（DIFF ~2,800）、细档 ×约 0.7（DIFF ~10,000–11,000），与现行中档三档互比；不重建几何、不切 16 体、不跑 BEMIO/WEC-Sim。判据预设：细 vs 中，静水/积分量 <1%、附加质量 <2%、固有频率 <1%，并看粗→中→细单调趋近。结论补进阶段 1 / GATE 1A 附录，不改变现有结论与 16 体口径。
 - **执行安排**：任务书已入仓 `01-single-body-validation/mesh-convergence-task.md`（含 .db 三副本纪律、复现测试须对上 DIFF 5,454/总单元 6,943、ACLEAR 重划与 ESIZE/LESIZE 判别、新 dat 只取 Deck 01/02 且 Deck 03 起与 `futi_lowfreq.dat` 逐字一致、交付物回传路径与验收口径）。执行者为 Saber 指定的本地 AI（在其工作机上操作 ANSYS/AQWA，建模脚本已丢失、仅存 .db）；交付物（`mesh-convergence-record.md` + 两档 dat/LIS）同步回仓后由青独立复提 LIS/AH1 验收，不以执行者自报结论为准。.db 不回传公开仓（异地备份方式由 Saber 另行决定，未定前不入仓）。
+
+## 2026-11-30：阶段 4 启动——外柱系泊分拆与三轴 `Gimbal Joint` 柔性铰脚本入仓
+
+- **实机底层只读核查与口径拍板**：
+  - 按 Saber 在 Windows MATLAB R2025a / WEC-Sim v7.1.0 实测回传（`1.txt`–`3.txt`），锁定三项关键底层实现细节：① R2025a `sm_lib/Joints/Gimbal Joint` 默认刚度/阻尼单位为 `N*m/deg` 与 `N*m/(deg/s)`，建模必须显式指定 `N*m/rad` 与 `N*m/(rad/s)`；② `Gimbal Joint` 默认 `CompositeWrenchDir = 'FollowerOnBase'`，与 `Fixed/Weld Joint` 的 `'BaseOnFollower'` 反号，须统一改为 `'BaseOnFollower'`、`CompositeWrenchFrame = 'BaseFrame'`；③ `nonLinearStaticMooring.m` 内部以 `mooring.location` 设为参考点、对 `data.nodes(:,1)` 取矩 `cross(FairleadNotrasl, F)`，分拆为 3 个 `nLines=1` 模块挂回 `Body6/11/16` 时保留 `location=[0 0 0]` 并将 `nodes` 按 `180°/60°/300°` 方位角设为 `[r=58, z=-14]` 与 `[r=837, -inf]`。
+  - **Saber 拍板结构阻尼**：三轴 `Gimbal Joint` 取 **1.0% 等效结构阻尼比**（对齐 IEA 15 MW / DNV-OS-J101 / API RP 2A / GB 50017，按刚度比例 $c_j = (2\zeta/\omega_{\text{local}})k_j$，$\omega_{\text{local}}=221\text{ rad/s}$）。
+- **新增阶段 4 全套脚本**（`04-pontoon-sectional-loads/`，FILES 登记 122 → 126）：
+  - `build_SModel_16body_s4.m`（生成外柱分拆系泊的 `SModel_16body_s4_fixed_ref.slx` 与 15× `Gimbal Joint` 柔性铰版 `SModel_16body_s4.slx`）；
+  - `wecSimInputFile_16body_s4.m`（参数化输入驱动，含 `hingeK/hingeC` 自动随刚度尺度保持阻尼比、`K1/Z/S3/K1_noEndcap` 敏感性与规则/JONSWAP 工况）；
+  - `run_s4_verification_and_baseline0.m`（Phase A 校验：`V0` 静水、`V1` 分拆系泊参考、`V2` `k×1000` 刚接回归 `dt=5e-5 s`、`V3/V4` `dt=0.001 vs 0.0005 s` 收敛；Phase B：`Baseline 0` 工况矩阵）；
+  - `postprocess_s4_sectional_loads.m`（15 截面内力统计与 `t_eq=37.6 mm` / `t=30.0 mm` S355 Von Mises 应力校核）。
+- **下一步**：在 Windows 工作目录 `E:\S\科研\毕设\model\16\wecsim\` 运行 `build_SModel_16body_s4` 与 `run_s4_verification_and_baseline0`（首轮先跑 Phase A 验证），回传结果并确认 `Baseline 0` 工况矩阵后运行 Phase B。

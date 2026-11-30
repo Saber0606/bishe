@@ -1,6 +1,6 @@
 # 文件清单
 
-仓库按阶段编号组织（结构图见 `README.md` 的「仓库结构」一节）。本表按当前路径登记仓库文件树内的全部 121 个文件（另有 16 体 `.AH1` 一个文件待网页上传入仓，见 03-multibody-16body 节），另有 3 组大文件以 Release 附件存放（见文末）。
+仓库按阶段编号组织（结构图见 `README.md` 的「仓库结构」一节）。本表按当前路径登记仓库文件树内的全部 126 个文件（另有 16 体 `.AH1` 一个文件待网页上传入仓，见 03-multibody-16body 节），另有 3 组大文件以 Release 附件存放（见文末）。
 
 入仓通道说明（2026-11-13 起，Saber 定：毕设相关文件一律入仓）：文本文件走连接器快照推送；二进制文件 ≤25 MB 走 GitHub 网页上传；超过 25 MB 的走 Release 附件。原先因文本通道限制未入仓的二进制文件已于 2026-11-13 全部补齐。
 
@@ -146,6 +146,15 @@
 | `03-multibody-16body/w7-wecsim-assembly/w7-gate1b-verification-record-16body.md` | **W7 / GATE 1B 总验收与关门记录（2026-11-27 新增）**：记录 `K1` 全套 5 工况实跑结果——`liveDragErr ≤ 1.99e-16`、`Constraint16 = 0`、表 11 频率（垂荡 `+0.10%`、纵摇 `-0.54%`、纵荡 `+3.82%`、艏摇 `+1.50%`）、4 自由度正斜率二次阻尼衰减、及 `10.59 m/s` 规则波下转子反扭矩导致 `+0.448°` 横倾并打破 60°/300° 对称的实证；正式锁定 `quadDragK1` 并关门阶段 3 |
 | `03-multibody-16body/w7-wecsim-assembly/output/gate1b_verification_summary.txt` | **W7 / GATE 1B 实跑文本汇总原件（2026-11-27 归档，15 行）**：MATLAB R2025a / WEC-Sim v7.1.0 全套 `K1` 验收控制台汇总（SHA-256 `b8c4eea8…`） |
 | `03-multibody-16body/w7-wecsim-assembly/output/gate1b_summary.json` | **W7 / GATE 1B 实跑结构化数据原件（2026-11-27 归档）**：含 `unitAlgebraic`、4 自由度衰减全部峰值/周期/阻尼比/瞬时力误差与 `regularWave` RAO/均值/对称度（SHA-256 `ecac5af3…`） |
+
+## 04-pontoon-sectional-loads（阶段 4：下浮筒截面内力提取与校核，2026-11-30 新建）
+
+| 仓库路径 | 来源 / 说明 |
+|---|---|
+| `04-pontoon-sectional-loads/build_SModel_16body_s4.m` | **阶段 4 Simulink 自动建模脚本（2026-11-30 新增）**：基于 W7 模板配置生成 `SModel_16body_s4_fixed_ref.slx`（3 线 `MooringNLStatic` 分拆为 `nLines=1` 挂回外柱 `Body6/11/16` + 15 道 `Fixed`）与 `SModel_16body_s4.slx`（外柱分拆系泊 + 15 道 `Fixed` 内部 `Weld Joint` 原位替换为 `sm_lib/Joints/Gimbal Joint`，保留内部位置/方位 `Rigid Transform`，显式锁定 `CompositeWrenchDir='BaseOnFollower'`、`N*m/rad` 与 `N*m/(rad/s)` 单位并增导出 `flexAngle<N>_out`） |
+| `04-pontoon-sectional-loads/wecSimInputFile_16body_s4.m` | **阶段 4 参数化输入驱动（2026-11-30 新增）**：保留 V2.7 红线（`Body1=1,120.10 t`、`b2b=1`、`quadDragK1`、`cicDt=0.1`、`dt<=0.001 s`）；设 3 个单线 `mooring(1:3)`（`r=58 m, z=-14 m`，`180°/60°/300°`）；设 `hingeK=[3.04e11, 3.54e11, 8.53e11]` 与 1.0% 结构阻尼比 `hingeC`（随刚度缩放自动保持阻尼比），支持 `K1`/`Z`/`S3`/`K1_noEndcap` 敏感性与规则/JONSWAP 不规则波 |
+| `04-pontoon-sectional-loads/run_s4_verification_and_baseline0.m` | **阶段 4 校验与 `Baseline 0` 批处理脚本（2026-11-30 新增）**：Phase A 执行外柱系泊分拆静平衡（V0）、`Fixed_ref` 规则波（V1）、`Gimbal k×1000` 刚接回归（V2，`dt=5e-5 s`）、`1×k` `M=k*theta` 自检（V3，`dt=0.001 s`）与 `dt=0.0005 s` 收敛验证（V4）；Phase B 执行 `Baseline 0` 6 个风浪基准工况 + 4 个阻尼敏感性对照，结果存 `s4_results/` |
+| `04-pontoon-sectional-loads/postprocess_s4_sectional_loads.m` | **阶段 4 截面内力与 Von Mises 应力后处理脚本（2026-11-30 新增）**：按路线 V2.7 §6.2–§6.3 提取 15 截面 `[N, Vy, Vz, T, My, Mz]` 稳态统计，计算 `t_eq=37.6 mm` 与下界 `t=30.0 mm` 时程 Von Mises 应力与 S355 安全系数，定位控制截面并导出 TXT/CSV/JSON 汇总 |
 
 ## references（参考文献与规范原件）
 
