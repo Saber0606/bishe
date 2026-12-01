@@ -1,6 +1,6 @@
 # 文件清单
 
-仓库按阶段编号组织（结构图见 `README.md` 的「仓库结构」一节）。本表按当前路径登记仓库文件树内的全部 126 个文件（另有 16 体 `.AH1` 一个文件待网页上传入仓，见 03-multibody-16body 节），另有 3 组大文件以 Release 附件存放（见文末）。
+仓库按阶段编号组织（结构图见 `README.md` 的「仓库结构」一节）。本表按当前路径登记仓库文件树内的全部 128 个条目（对应实际 134 个受跟踪文件，含同组 `.docx/.pdf` 合并行；另有 16 体 `.AH1` 一个文件待网页上传入仓，见 03-multibody-16body 节），另有 3 组大文件以 Release 附件存放（见文末）。
 
 入仓通道说明（2026-11-13 起，Saber 定：毕设相关文件一律入仓）：文本文件走连接器快照推送；二进制文件 ≤25 MB 走 GitHub 网页上传；超过 25 MB 的走 Release 附件。原先因文本通道限制未入仓的二进制文件已于 2026-11-13 全部补齐。
 
@@ -29,7 +29,9 @@
 | `01-single-body-validation/gate1a-verification-report-brief.docx` | 上条报告的 `.docx` 原件（132,150 B，2026-11-13 经网页上传补入，与 `.md` 转存版同目录并存） |
 | `01-single-body-validation/output/FUTI_LOWFREQ.LIS` | 整体单体模型（阶段 1A）AQWA 实跑输出原件（5,095,547 B，AQWA-Line 2022 R1，2026-11-08 运行；2026-11-13 由 Saber 补交）：5,454 面元、排水量 20,157.8 m³、K33 4.46027×10⁶，与 GATE 1A 基准逐项吻合；含 FK / 绕射 / 合并三套激励力表，是 GATE-A 相位修正符号裁决的外部基准（见 `03-multibody-19body/gate-a-verification/sign-adjudication-record.md`） |
 | `01-single-body-validation/output/futi_lowfreq.dat` | 上条运行的 AQWA 输入 Deck 原件（927,444 B，2026-11-13 由 Saber 补交） |
-| `01-single-body-validation/mesh-convergence-task.md` | 网格收敛性（空间面元）验证任务书（2026-11-28 下达，待执行）：现行模型从未做空间网格收敛（单网格 DIFF 5,454/总单元 6,943 全程未换），本任务在整体单体上补粗（尺寸 ×1.4，DIFF ~2,800）/细（×0.7，DIFF ~10,000–11,000）两档重划重跑，与现行中档三档互比；含 .db 副本纪律、复现测试（须对上 5,454/6,943）、ACLEAR 操作与 ESIZE/LESIZE 判别、新 dat 只取 Deck 01/02 其余逐字抄回规则、预设判据（细 vs 中：积分量 <1%、附加质量 <2%、固有频率 <1% + 三档单调性）、交付物回传路径（记录 `mesh-convergence-record.md` + 两档 dat/LIS 入 `output/`）与青的独立验收口径；执行者为 Saber 指定的本地 AI，.db 不回传公开仓 |
+| `01-single-body-validation/mesh-convergence-task.md` | 网格收敛性（空间面元）验证任务书（2026-11-28 下达，**2026-12-01 按 `futi.db` 实库解析升级 V2**，待执行）：由实库内嵌 APDL 脚本核实几何建模型参、现行中档 `AESIZE, ALL, 1.3`（`6,982` 节点/`6,943` 单元/`5,454` DIFF）及 `ASEL, S, EXT` + `ASEL, U, LOC, Z, Z_deck` 选面规则（库内不含 `99999`/`MASS21`）；补粗（`1.82 m`）/细（`0.91 m`）两档与中档互比，不切 16 体、不进 WEC-Sim；含精化指标口径（`K55_hydro`、避开 `B33(0.330)` 抵消零点、`ω=1.50` 与 `1/7` 波长上限跟踪、全频带 RMS 与 Roache GCI）、预设判据与交付验收口径；`futi.db` 不回传公开仓 |
+| `01-single-body-validation/build-mesh-dat.py` | 网格收敛性 `.dat` 拼装与前置防错脚本（2026-12-01 新增，纯标准库）：从 `anstoaqwa` 导出提取 Deck 01/02，自动注入 `0199999`、`02ZLWL (0.000)` 与 `02PMAS`，原封不动拼接 `futi_lowfreq.dat` Header 与 Deck 03–08，并校核 `z0_flat=0` / `z15_flat=0` / 湿表面积 / 排水体积；已用 `futi_lowfreq.dat` 自测字节级 SHA-256 一致（可重复运行） |
+| `01-single-body-validation/verify-mesh-convergence.py` | 网格收敛性 `.LIS` 提取、GCI 与验收一体脚本（2026-12-01 新增，纯标准库）：按统一口径从粗/中/细 `.LIS`（及可选 `.dat`/`.MES`）提取全部静水、刚度、附加质量、阻尼、固有频率、长波激励力、`1/7` 波长上限、全频带 RMS 与 Roache GCI 并判定是否过关；已用 `FUTI_LOWFREQ.LIS` 自测通过（可重复运行） |
 
 ## 02-two-body-segmentation（阶段 2：二体切分）
 

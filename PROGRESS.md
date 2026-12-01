@@ -284,3 +284,14 @@ V2.5 时点（2026-11-09）总体约 30%，当时处于阶段 3 入口。
   - `run_s4_verification_and_baseline0.m`（Phase A 校验：`V0` 静水、`V1` 分拆系泊参考、`V2` `k×1000` 刚接回归 `dt=5e-5 s`、`V3/V4` `dt=0.001 vs 0.0005 s` 收敛；Phase B：`Baseline 0` 工况矩阵）；
   - `postprocess_s4_sectional_loads.m`（15 截面内力统计与 `t_eq=37.6 mm` / `t=30.0 mm` S355 Von Mises 应力校核）。
 - **下一步**：在 Windows 工作目录 `E:\S\科研\毕设\model\16\wecsim\` 运行 `build_SModel_16body_s4` 与 `run_s4_verification_and_baseline0`（首轮先跑 Phase A 验证），回传结果并确认 `Baseline 0` 工况矩阵后运行 Phase B。
+
+## 2026-12-01：网格收敛性方案优化与 V2 工具链入仓（基于 `futi.db` 实库解析）
+
+- **实库逆向核实（只读解析 `futi.db`，5,701,632 B，ANSYS 2022 R1）**：原以为遗失的 APDL 建模脚本完整保存于 `futi.db` 内部，实测证实：① 几何经 `VADD, ALL` 后 `VSBW, ALL` 在 `Z=0` 切分，网格为 `SHELL181`（`6,982` 节点、`6,943` 单元、`5,454` `DIFF`）；② 划网格关键规则为 `ASEL, S, EXT` + `ASEL, U, LOC, Z, Z_deck`（排除 `Z=0` 内部切面与 `+15 m` 顶盖）及 `AESIZE, ALL, 1.3`（`MSHAPE, 0, 2D`、`MSHKEY, 0`），既非 `ESIZE` 也非 `LESIZE`；③ 库内不含 `99999` 节点与 `MASS21`（系 `anstoaqwa` 导出后加进 `futi_lowfreq.dat`）。`futi.db` 本体按纪律不入公开仓。
+- **方案升级 V2（`01-single-body-validation/mesh-convergence-task.md`）**：
+  - 修补原 V1 的 `ALLSEL,ALL` + `AMESH,ALL` 误划内切面/顶盖缺陷、`ESIZE` 被面上 `AESIZE=1.3` 覆盖缺陷，锁定粗/细两档为 `AESIZE = 1.82` / `0.91 m`；
+  - 消除 `.LIS` 指标二义性：`K55_hydro = K55_total + ρgVz_G`（中档 `2.20104×10⁹ N·m/rad`）、`A55` 直接读绕重心表、固有频率并列 `0.020` 行（`0.315/0.466`）与不动点插值（`0.31452/0.46346 rad/s`）、避开 `B33(0.330)` 抵消零点（`-1.930×10²`）改用 `B33(0.300)/峰值0.650` + `B55(0.450)/峰值0.800` + `ζ_rad`、增设 `1/7` 波长上限跟踪（提示粗档预计跌至 `~2.01 < 2.10 rad/s`，增测 `ω=1.50 rad/s`）、全频带 RMS 与 Roache GCI。
+- **新增两支纯标准库 Python 工具并自测通过**：
+  - `01-single-body-validation/build-mesh-dat.py`：提取新导出 Deck 01/02、注入 `0199999`/`02ZLWL`/`02PMAS`、逐字节拼接 `futi_lowfreq.dat` Header 与 Deck 03–08 并自动检查 `z0_flat=0` / `z15_flat=0` / 湿面积（`8,038.282 m²`）/ 排水体积（`20,157.828 m³`），对 `futi_lowfreq.dat` 自测输出 SHA-256 完全一致（`db76cd01...`）；
+  - `01-single-body-validation/verify-mesh-convergence.py`：从 `.LIS`/`.dat`/`.MES` 一体化提取全部指标、全频带 RMS、GCI 与通过判定，已对 `FUTI_LOWFREQ.LIS` 自测通过。
+- **当前状态**：网格收敛性任务仍为**待在 Windows 工作机执行**（`futi.db` 副本按 V2 脚本重划导出、运行 AQWA 粗/细两档后回传验收），不阻塞阶段 4 主线。
