@@ -17,7 +17,8 @@
 %
 % 用法: 在工作目录 E:\S\科研\毕设\model\16\wecsim\ 运行:
 %   >> run_s4_verification_and_baseline0
-% 输出统一存于 s4_results/ (避开会被 wecSim 清空的 output/)
+% 注意: 所有主流程变量均以 s4_ 为前缀，且 wecSim 直接在顶层脚本 (base 工作区) 调用，
+%       避免局部函数 + evalin 触发 Simulink SrcWorkspace 隔离报错。
 
 %% ==================== 0. 执行开关 ====================
 s4_run_verification = true;   % Phase A: 系泊分拆 + k×1000 回归 + dt 收敛
@@ -25,10 +26,10 @@ s4_run_baseline0    = false;  % Phase B: Baseline 0 工况矩阵与阻尼敏感�
 s4_run_postprocess  = true;   % 运行结束后自动统计 15 截面内力与应力
 
 % 校准参数 (按需微调时长以平衡算力)
-v_reg_endTime   = 40;         % V1/V2 刚接回归对比窗口 [s] (V2 k×1000 @ dt=5e-5s 为 80 万步)
-v_k1000_endTime = 25;         % V2 k×1000 专设短窗 [s] (ramp=5s, 稳态比对 15..25s, 减少耗时)
-v_k1000_dt      = 5e-5;       % V2 ode4 稳定步长 [s] (ω_max*dt < 1)
-v_dtconv_end    = 60;         % V3/V4 dt 收敛对比时长 [s]
+s4_v_reg_endTime   = 40;      % V1 刚接规则波参考时长 [s]
+s4_v_k1000_endTime = 25;      % V2 k×1000 专设短窗 [s] (ramp=5s, 稳态比对 15..25s)
+s4_v_k1000_dt      = 5e-5;    % V2 ode4 稳定步长 [s]
+s4_v_dtconv_end    = 60;      % V3/V4 dt 收敛对比时长 [s]
 
 %% ==================== 1. 前置检查与环境备份 ====================
 assert(isfile('futi_16body.h5'), '缺少 futi_16body.h5');
@@ -46,8 +47,8 @@ end
 % 静风停桨气动文件 (对齐 W7 停机静风口径)
 s4_parked_aero = fullfile(s4_res_dir, 'Aeroloads_IEA15MW_parked.mat');
 if ~isfile(s4_parked_aero)
-    tmp_aero = load(fullfile('mostData', 'windTurbine', 'aeroloads', 'Aeroloads_IEA15MW.mat'));
-    aeroloads = tmp_aero.aeroloads;
+    s4_tmp_aero = load(fullfile('mostData', 'windTurbine', 'aeroloads', 'Aeroloads_IEA15MW.mat'));
+    aeroloads = s4_tmp_aero.aeroloads;
     if isfield(aeroloads, 'ROSCO') && isfield(aeroloads.ROSCO, 'F_aero')
         aeroloads.ROSCO.F_aero(:) = 0;
     end
@@ -55,7 +56,7 @@ if ~isfile(s4_parked_aero)
         aeroloads.Baseline.F_aero(:) = 0;
     end
     save(s4_parked_aero, 'aeroloads');
-    clear tmp_aero aeroloads;
+    clear s4_tmp_aero aeroloads;
 end
 
 s4_orig_input_bak = '';
@@ -66,143 +67,89 @@ end
 s4_cleanup = onCleanup(@() s4_restore_env(s4_orig_input_bak));
 copyfile('wecSimInputFile_16body_s4.m', 'wecSimInputFile.m');
 
-logLines = {};
-logLines{end+1} = sprintf('=== Stage 4 Verification & Baseline 0 Suite (%s) ===', datestr(now, 'yyyy-mm-dd HH:MM:SS'));
-logLines{end+1} = sprintf('MATLAB: %s | Damping = K1 | HingeZeta = 1.0%%', version);
-
-verifSummary = struct();
-
-%% ==================== 2. Phase A: 验证与标定 ====================
+%% ==================== 2. 组装工况队列 ====================
+s4_queue = struct('name', {}, 'cfg', {}, 'phase', {});
 if s4_run_verification
-    fprintf('\n========== [Phase A] Stage 4 模型校准与回归校验 ==========\n');
-
-    % --- V0: 外柱分拆系泊静水平衡 (Fixed_ref, noWave, still) ---
-    cfgV0 = s4_default_cfg();
-    cfgV0.slxFile       = 'SModel_16body_s4_fixed_ref.slx';
-    cfgV0.waveType      = 'noWave';
-    cfgV0.windMode      = 'still';
-    cfgV0.windSpeed     = 0;
-    cfgV0.aeroLoadsType = 0;
-    cfgV0.aeroLoadsName = s4_parked_aero;
-    cfgV0.dt            = 0.01;
-    cfgV0.dtOut         = 0.1;
-    cfgV0.rampTime      = 0;
-    cfgV0.endTime       = 30;
-    resV0 = s4_run_one_case('V0_fixed_split_still', cfgV0, s4_res_dir);
-    mSum0 = squeeze(sum(resV0.mooringForces, 3));
-    c16Max0 = max(abs(resV0.constraintForces(:, :, 16)), [], 'all');
-    line180 = resV0.mooringForces(end, 1:3, 1);
-    line60  = resV0.mooringForces(end, 1:3, 2);
-    line300 = resV0.mooringForces(end, 1:3, 3);
-    FzSymErr = max(abs([line60(3) - line180(3), line300(3) - line180(3)])) / max(1, abs(line180(3))) * 100;
-    logLines{end+1} = sprintf('[V0 Split Mooring Still] HeaveEnd=%.4f m | SumMoorFzEnd=%.3f MN | LineFzSymErr=%.4f%% | C16max=%.1e (%.1fs)', ...
-        resV0.pos1(end, 3) - (-3.731), mSum0(end, 3)/1e6, FzSymErr, c16Max0, resV0.elapsedSec);
-    fprintf('%s\n', logLines{end});
-
-    % --- V1: 分拆系泊 + Fixed 刚接规则波参考 (dt=0.001 s) ---
-    cfgV1 = s4_default_cfg();
-    cfgV1.slxFile    = 'SModel_16body_s4_fixed_ref.slx';
-    cfgV1.waveType   = 'regular';
-    cfgV1.waveHeight = 2.0;
-    cfgV1.wavePeriod = 10.0;
-    cfgV1.waveDir    = 0.0;
-    cfgV1.windMode   = 'constant';
-    cfgV1.windSpeed  = 10.59;
-    cfgV1.dt         = 0.001;
-    cfgV1.dtOut      = 0.01;
-    cfgV1.rampTime   = 5.0;
-    cfgV1.endTime    = v_reg_endTime;
-    resV1 = s4_run_one_case('V1_fixed_split_reg', cfgV1, s4_res_dir);
-
-    % 根据 V1 实测步速估算 V2 耗时并提示
-    secPerStep = resV1.elapsedSec / (cfgV1.endTime / cfgV1.dt);
-    estV2Min = secPerStep * (v_k1000_endTime / v_k1000_dt) / 60;
-    fprintf('[info] V1 实测单步耗时 %.3f ms, 预计 V2 (k×1000, %.0fs @ dt=%.1es) 约需 %.1f 分钟...\n', ...
-        secPerStep*1e3, v_k1000_endTime, v_k1000_dt, estV2Min);
-
-    % --- V2: Gimbal k×1000 刚接回归校验 ---
-    cfgV2 = cfgV1;
-    cfgV2.slxFile             = 'SModel_16body_s4.slx';
-    cfgV2.hingeStiffnessScale = 1000.0;
-    cfgV2.hingeDampingScale   = 1.0; % 输入脚本会自动按 sqrt(1000) 缩放保持 1.0% 阻尼比
-    cfgV2.dt                  = v_k1000_dt;
-    cfgV2.dtOut               = 0.01;
-    cfgV2.endTime             = v_k1000_endTime;
-    resV2 = s4_run_one_case('V2_gimbal_k1000_reg', cfgV2, s4_res_dir);
-
-    % 比对 V1 vs V2 重叠稳态区 [15, v_k1000_endTime] s
-    regCmp = s4_compare_cases(resV1, resV2, [15.0, v_k1000_endTime]);
-    verifSummary.k1000Regression = regCmp;
-    logLines{end+1} = sprintf('[V2 k×1000 vs V1 Fixed] PosMaxRel=%.3f%% | ForceMaxRel=%.3f%% | MomentMaxRel=%.3f%% (%.1fs)', ...
-        regCmp.posMaxRelPct, regCmp.forceMaxRelPct, regCmp.momentMaxRelPct, resV2.elapsedSec);
-    fprintf('%s\n', logLines{end});
-
-    % --- V3: Gimbal 1×k (1.0% 阻尼), dt = 0.001 s ---
-    cfgV3 = cfgV1;
-    cfgV3.slxFile             = 'SModel_16body_s4.slx';
-    cfgV3.hingeStiffnessScale = 1.0;
-    cfgV3.hingeDampingScale   = 1.0;
-    cfgV3.dt                  = 0.001;
-    cfgV3.dtOut               = 0.01;
-    cfgV3.rampTime            = 10.0;
-    cfgV3.endTime             = v_dtconv_end;
-    resV3 = s4_run_one_case('V3_gimbal_k1_dt001', cfgV3, s4_res_dir);
-
-    % M = k*theta + c*theta_dot 弹性自检
-    if ~isempty(resV3.flexAngles)
-        angMaxDeg = max(abs(resV3.flexAngles), [], 'all') * 180 / pi;
-        % 检验稳态区弯矩与 k*theta 关系 (R^2 / 相对残差)
-        iSteady = resV3.t >= 20.0;
-        kVec = reshape(cfgV3.hingeK0, [1, 3, 1]);
-        M_el = -resV3.flexAngles(iSteady, :, :) .* kVec;
-        M_tot = resV3.constraintForces(iSteady, 4:6, 1:15);
-        % 注意方向约定对比 (取相关系数与幅值比)
-        mAbsMax = max(abs(M_tot), [], 'all');
-        diffSame = max(abs(M_tot - M_el), [], 'all') / max(1, mAbsMax);
-        diffFlip = max(abs(M_tot + M_el), [], 'all') / max(1, mAbsMax);
-        verifSummary.elasticSelfCheck = struct('maxAngleDeg', angMaxDeg, ...
-            'relDiffSameSign', diffSame, 'relDiffFlipSign', diffFlip);
-        logLines{end+1} = sprintf('[V3 M=k*theta Check] MaxHingeAngle=%.4f deg | RelDiff(same/flip)=%.3f%% / %.3f%%', ...
-            angMaxDeg, diffSame*100, diffFlip*100);
-        fprintf('%s\n', logLines{end});
+    s4_vq = s4_build_verif_queue(s4_parked_aero, s4_v_reg_endTime, s4_v_k1000_endTime, s4_v_k1000_dt, s4_v_dtconv_end);
+    for s4_k = 1:numel(s4_vq)
+        s4_queue(end+1) = s4_vq(s4_k); %#ok<SAGROW>
     end
-
-    % --- V4: Gimbal 1×k (1.0% 阻尼), dt = 0.0005 s 步长收敛检验 ---
-    cfgV4 = cfgV3;
-    cfgV4.dt = 0.0005;
-    resV4 = s4_run_one_case('V4_gimbal_k1_dt0005', cfgV4, s4_res_dir);
-    dtCmp = s4_compare_cases(resV3, resV4, [20.0, v_dtconv_end]);
-    verifSummary.dtConvergence = dtCmp;
-    logLines{end+1} = sprintf('[V4 dt=0.0005 vs V3 dt=0.001] PosMaxRel=%.4f%% | ForceMaxRel=%.4f%% | MomentMaxRel=%.4f%% (%.1fs)', ...
-        dtCmp.posMaxRelPct, dtCmp.forceMaxRelPct, dtCmp.momentMaxRelPct, resV4.elapsedSec);
-    fprintf('%s\n', logLines{end});
+    clear s4_vq s4_k;
 end
-
-%% ==================== 3. Phase B: Baseline 0 风浪工况矩阵 + 敏感性 ====================
 if s4_run_baseline0
-    fprintf('\n========== [Phase B] Stage 4 Baseline 0 风浪工况矩阵 ==========\n');
-    cases = s4_build_baseline0_matrix(s4_parked_aero);
-    for ic = 1:numel(cases)
-        c = cases(ic);
-        res = s4_run_one_case(c.name, c.cfg, s4_res_dir);
-        logLines{end+1} = sprintf('[%s] EndTime=%.0fs | dt=%.4f | C16max=%.1e | Elapsed=%.1fs', ...
-            c.name, c.cfg.endTime, c.cfg.dt, max(abs(res.constraintForces(:,:,16)), [], 'all'), res.elapsedSec);
-        fprintf('%s\n', logLines{end});
+    s4_bq = s4_build_baseline0_matrix(s4_parked_aero);
+    for s4_k = 1:numel(s4_bq)
+        s4_queue(end+1) = s4_bq(s4_k); %#ok<SAGROW>
+    end
+    clear s4_bq s4_k;
+end
+
+s4_logLines = {};
+s4_logLines{end+1} = sprintf('=== Stage 4 Verification & Baseline 0 Suite (%s) ===', datestr(now, 'yyyy-mm-dd HH:MM:SS'));
+s4_logLines{end+1} = sprintf('MATLAB: %s | Damping = K1 | HingeZeta = 1.0%%', version);
+
+s4_verifSummary = struct();
+s4_resByName = struct();
+
+%% ==================== 3. 顶层循环直接调用 wecSim (确保 base 为 SrcWorkspace) ====================
+for s4_iq = 1:numel(s4_queue)
+    s4_item = s4_queue(s4_iq);
+    cfg = s4_item.cfg;
+    save('s4_case_cfg.mat', 'cfg');
+    clear simOut flexAngle1_out flexAngle2_out flexAngle3_out flexAngle4_out flexAngle5_out ...
+          flexAngle6_out flexAngle7_out flexAngle8_out flexAngle9_out flexAngle10_out ...
+          flexAngle11_out flexAngle12_out flexAngle13_out flexAngle14_out flexAngle15_out;
+
+    fprintf('\n[%s %d/%d] slx=%s | wave=%s (H=%.1f, T=%.1f, dir=%.0f) | wind=%s %.2f | dt=%.1e | end=%.0fs\n', ...
+        s4_item.name, s4_iq, numel(s4_queue), cfg.slxFile, cfg.waveType, cfg.waveHeight, cfg.wavePeriod, ...
+        cfg.waveDir, cfg.windMode, cfg.windSpeed, cfg.dt, cfg.endTime);
+
+    s4_t0 = tic;
+    wecSim;
+    s4_elapsed = toc(s4_t0);
+
+    s4_res = s4_save_case_result(s4_item.name, s4_item.cfg, s4_elapsed, output, s4_res_dir);
+    s4_resByName.(s4_item.name) = s4_res;
+
+    if strcmp(s4_item.name, 'V1_fixed_split_reg') && s4_run_verification
+        s4_secPerStep = s4_elapsed / (s4_item.cfg.endTime / s4_item.cfg.dt);
+        s4_estV2Min = s4_secPerStep * (s4_v_k1000_endTime / s4_v_k1000_dt) / 60;
+        fprintf('[info] V1 实测单步耗时 %.3f ms, 预计 V2 (k×1000, %.0fs @ dt=%.1es) 约需 %.1f 分钟...\n', ...
+            s4_secPerStep*1e3, s4_v_k1000_endTime, s4_v_k1000_dt, s4_estV2Min);
+        clear s4_secPerStep s4_estV2Min;
+    end
+
+    if strcmp(s4_item.phase, 'B0')
+        s4_c16max = max(abs(s4_res.constraintForces(:,:,16)), [], 'all');
+        s4_logLines{end+1} = sprintf('[%s] EndTime=%.0fs | dt=%.4f | C16max=%.1e | Elapsed=%.1fs', ...
+            s4_item.name, s4_item.cfg.endTime, s4_item.cfg.dt, s4_c16max, s4_elapsed); %#ok<SAGROW>
+        fprintf('%s\n', s4_logLines{end});
+        clear s4_c16max;
     end
 end
 
-%% ==================== 4. 保存日志与自动后处理 ====================
-fidLog = fopen(fullfile(s4_res_dir, 's4_run_log.txt'), 'w');
-if fidLog ~= -1
-    for i = 1:numel(logLines)
-        fprintf(fidLog, '%s\n', logLines{i});
+%% ==================== 4. Phase A 校准汇总与自检 ====================
+if s4_run_verification
+    [s4_verifLines, s4_verifSummary] = s4_evaluate_phase_a(s4_resByName, s4_v_k1000_endTime, s4_v_dtconv_end);
+    for s4_il = 1:numel(s4_verifLines)
+        s4_logLines{end+1} = s4_verifLines{s4_il}; %#ok<SAGROW>
+        fprintf('%s\n', s4_verifLines{s4_il});
     end
-    fclose(fidLog);
+    clear s4_verifLines s4_il;
 end
-fidJ = fopen(fullfile(s4_res_dir, 's4_verification_summary.json'), 'w');
-if fidJ ~= -1
-    fprintf(fidJ, '%s\n', jsonencode(verifSummary, 'PrettyPrint', true));
-    fclose(fidJ);
+
+%% ==================== 5. 保存日志与自动后处理 ====================
+s4_fidLog = fopen(fullfile(s4_res_dir, 's4_run_log.txt'), 'w');
+if s4_fidLog ~= -1
+    for s4_i = 1:numel(s4_logLines)
+        fprintf(s4_fidLog, '%s\n', s4_logLines{s4_i});
+    end
+    fclose(s4_fidLog);
+end
+s4_fidJ = fopen(fullfile(s4_res_dir, 's4_verification_summary.json'), 'w');
+if s4_fidJ ~= -1
+    fprintf(s4_fidJ, '%s\n', jsonencode(s4_verifSummary, 'PrettyPrint', true));
+    fclose(s4_fidJ);
 end
 
 if s4_run_postprocess
@@ -239,70 +186,98 @@ function cfg = s4_default_cfg()
     cfg.hingeDampingScale   = 1.0;
 end
 
-function cases = s4_build_baseline0_matrix(parkedAeroMat)
-    cases = struct('name', {}, 'cfg', {});
+function q = s4_build_verif_queue(parkedAeroMat, vRegEnd, vK1000End, vK1000Dt, vDtConvEnd)
+    q = struct('name', {}, 'cfg', {}, 'phase', {});
 
-    % LC0: 静水静风停机 (60s, 提取静水+系泊+重力预载基准)
+    % V0: 外柱分拆系泊静水平衡 (Fixed_ref, noWave, still)
+    c = s4_default_cfg();
+    c.slxFile = 'SModel_16body_s4_fixed_ref.slx';
+    c.waveType = 'noWave'; c.windMode = 'still'; c.windSpeed = 0;
+    c.aeroLoadsType = 0; c.aeroLoadsName = parkedAeroMat;
+    c.dt = 0.01; c.dtOut = 0.1; c.rampTime = 0; c.endTime = 30;
+    q(end+1) = struct('name', 'V0_fixed_split_still', 'cfg', c, 'phase', 'A');
+
+    % V1: 分拆系泊 + Fixed 刚接规则波参考 (dt=0.001 s)
+    c = s4_default_cfg();
+    c.slxFile = 'SModel_16body_s4_fixed_ref.slx';
+    c.waveType = 'regular'; c.waveHeight = 2.0; c.wavePeriod = 10.0; c.waveDir = 0.0;
+    c.windMode = 'constant'; c.windSpeed = 10.59;
+    c.dt = 0.001; c.dtOut = 0.01; c.rampTime = 5.0; c.endTime = vRegEnd;
+    q(end+1) = struct('name', 'V1_fixed_split_reg', 'cfg', c, 'phase', 'A');
+
+    % V2: Gimbal k×1000 刚接回归校验
+    c2 = c;
+    c2.slxFile = 'SModel_16body_s4.slx';
+    c2.hingeStiffnessScale = 1000.0;
+    c2.hingeDampingScale   = 1.0;
+    c2.dt      = vK1000Dt;
+    c2.endTime = vK1000End;
+    q(end+1) = struct('name', 'V2_gimbal_k1000_reg', 'cfg', c2, 'phase', 'A');
+
+    % V3: Gimbal 1×k (1.0% 阻尼), dt = 0.001 s
+    c3 = c;
+    c3.slxFile = 'SModel_16body_s4.slx';
+    c3.hingeStiffnessScale = 1.0;
+    c3.hingeDampingScale   = 1.0;
+    c3.dt       = 0.001;
+    c3.rampTime = 10.0;
+    c3.endTime  = vDtConvEnd;
+    q(end+1) = struct('name', 'V3_gimbal_k1_dt001', 'cfg', c3, 'phase', 'A');
+
+    % V4: Gimbal 1×k (1.0% 阻尼), dt = 0.0005 s 步长收敛检验
+    c4 = c3;
+    c4.dt = 0.0005;
+    q(end+1) = struct('name', 'V4_gimbal_k1_dt0005', 'cfg', c4, 'phase', 'A');
+end
+
+function cases = s4_build_baseline0_matrix(parkedAeroMat)
+    cases = struct('name', {}, 'cfg', {}, 'phase', {});
+
     c = s4_default_cfg();
     c.waveType = 'noWave'; c.windMode = 'still'; c.windSpeed = 0;
     c.aeroLoadsType = 0; c.aeroLoadsName = parkedAeroMat;
     c.rampTime = 0; c.endTime = 60;
-    cases(end+1) = struct('name', 'B0_LC0_still', 'cfg', c);
+    cases(end+1) = struct('name', 'B0_LC0_still', 'cfg', c, 'phase', 'B0');
 
-    % LC1: 低于额定 (8.0 m/s + 规则波 H=2m, T=8s, 0°)
     c = s4_default_cfg();
     c.waveType = 'regular'; c.waveHeight = 2.0; c.wavePeriod = 8.0; c.waveDir = 0.0;
     c.windMode = 'constant'; c.windSpeed = 8.0; c.rampTime = 20; c.endTime = 160;
-    cases(end+1) = struct('name', 'B0_LC1_below_8mps', 'cfg', c);
+    cases(end+1) = struct('name', 'B0_LC1_below_8mps', 'cfg', c, 'phase', 'B0');
 
-    % LC2: 额定风浪基准 (10.59 m/s + 规则波 H=3m, T=10s, 0°)
     c = s4_default_cfg();
     c.waveType = 'regular'; c.waveHeight = 3.0; c.wavePeriod = 10.0; c.waveDir = 0.0;
     c.windMode = 'constant'; c.windSpeed = 10.59; c.rampTime = 20; c.endTime = 160;
-    cases(end+1) = struct('name', 'B0_LC2_rated_reg', 'cfg', c);
+    cases(end+1) = struct('name', 'B0_LC2_rated_reg', 'cfg', c, 'phase', 'B0');
 
-    % LC3: 高于额定大波高长周期 (18.0 m/s + 规则波 H=4m, T=12s, 0°)
     c = s4_default_cfg();
     c.waveType = 'regular'; c.waveHeight = 4.0; c.wavePeriod = 12.0; c.waveDir = 0.0;
     c.windMode = 'constant'; c.windSpeed = 18.0; c.rampTime = 20; c.endTime = 160;
-    cases(end+1) = struct('name', 'B0_LC3_above_18mps', 'cfg', c);
+    cases(end+1) = struct('name', 'B0_LC3_above_18mps', 'cfg', c, 'phase', 'B0');
 
-    % LC4: D1 错位风浪 (0° 额定风 10.59 m/s × 60° 浪向 H=3m, T=10s, 三臂非对称峰值)
     c = s4_default_cfg();
     c.waveType = 'regular'; c.waveHeight = 3.0; c.wavePeriod = 10.0; c.waveDir = 60.0;
     c.windMode = 'constant'; c.windSpeed = 10.59; c.rampTime = 20; c.endTime = 160;
-    cases(end+1) = struct('name', 'B0_LC4_misaligned60', 'cfg', c);
+    cases(end+1) = struct('name', 'B0_LC4_misaligned60', 'cfg', c, 'phase', 'B0');
 
-    % LC5: 额定风速 + JONSWAP 不规则波 (Hs=3m, Tp=10s, 400s 统计窗)
     c = s4_default_cfg();
     c.waveType = 'irregular'; c.waveHeight = 3.0; c.wavePeriod = 10.0; c.waveDir = 0.0; c.waveSeed = 1;
     c.windMode = 'constant'; c.windSpeed = 10.59; c.rampTime = 40; c.endTime = 400;
-    cases(end+1) = struct('name', 'B0_LC5_rated_JS', 'cfg', c);
+    cases(end+1) = struct('name', 'B0_LC5_rated_JS', 'cfg', c, 'phase', 'B0');
 
-    % 敏感性对照 (均基于 LC2 额定工况): 置零 Z / 无径向标定 S3 / 扣端盖 K1_noEndcap / 0% 铰阻尼
     sensList = { ...
         'B0_S_K1_Z',        'Z',           1.0; ...
         'B0_S_K1_S3',       'S3',          1.0; ...
         'B0_S_K1_noEndcap', 'K1_noEndcap', 1.0; ...
         'B0_S_hingeZeta0',  'K1',          0.0};
     for k = 1:size(sensList, 1)
-        c = cases(3).cfg; % 复制 LC2_rated_reg
+        c = cases(3).cfg;
         c.dampingVer        = sensList{k, 2};
         c.hingeDampingScale = sensList{k, 3};
-        cases(end+1) = struct('name', sensList{k, 1}, 'cfg', c); %#ok<AGROW>
+        cases(end+1) = struct('name', sensList{k, 1}, 'cfg', c, 'phase', 'B0'); %#ok<AGROW>
     end
 end
 
-function res = s4_run_one_case(caseName, cfg, resDir)
-    save('s4_case_cfg.mat', 'cfg');
-    fprintf('\n[Run %s] slx=%s | wave=%s (H=%.1f, T=%.1f, dir=%.0f) | wind=%s %.2f | dt=%.1e | end=%.0fs\n', ...
-        caseName, cfg.slxFile, cfg.waveType, cfg.waveHeight, cfg.wavePeriod, cfg.waveDir, ...
-        cfg.windMode, cfg.windSpeed, cfg.dt, cfg.endTime);
-    t0 = tic;
-    evalin('base', 'wecSim;');
-    elapsed = toc(t0);
-
-    output = evalin('base', 'output');
+function res = s4_save_case_result(caseName, cfg, elapsed, output, resDir)
     t = output.bodies(1).time;
     nt = numel(t);
 
@@ -333,6 +308,52 @@ function res = s4_run_one_case(caseName, cfg, resDir)
     outFile = fullfile(resDir, [caseName '.mat']);
     save(outFile, '-struct', 'res');
     fprintf('[Saved %s] elapsed=%.1fs | C16max=%.1e\n', outFile, elapsed, max(abs(conForces(:,:,16)), [], 'all'));
+end
+
+function [lines, summary] = s4_evaluate_phase_a(resByName, vK1000End, vDtConvEnd)
+    lines = {};
+    summary = struct();
+
+    resV0 = resByName.V0_fixed_split_still;
+    mSum0 = squeeze(sum(resV0.mooringForces, 3));
+    c16Max0 = max(abs(resV0.constraintForces(:, :, 16)), [], 'all');
+    line180 = resV0.mooringForces(end, 1:3, 1);
+    line60  = resV0.mooringForces(end, 1:3, 2);
+    line300 = resV0.mooringForces(end, 1:3, 3);
+    FzSymErr = max(abs([line60(3) - line180(3), line300(3) - line180(3)])) / max(1, abs(line180(3))) * 100;
+    summary.splitMooringStill = struct('heaveEndM', resV0.pos1(end, 3) - (-3.731), ...
+        'sumMoorFzEndMN', mSum0(end, 3)/1e6, 'lineFzSymErrPct', FzSymErr, 'c16Max', c16Max0);
+    lines{end+1} = sprintf('[V0 Split Mooring Still] HeaveEnd=%.4f m | SumMoorFzEnd=%.3f MN | LineFzSymErr=%.4f%% | C16max=%.1e (%.1fs)', ...
+        summary.splitMooringStill.heaveEndM, summary.splitMooringStill.sumMoorFzEndMN, FzSymErr, c16Max0, resV0.elapsedSec);
+
+    resV1 = resByName.V1_fixed_split_reg;
+    resV2 = resByName.V2_gimbal_k1000_reg;
+    regCmp = s4_compare_cases(resV1, resV2, [15.0, vK1000End]);
+    summary.k1000Regression = regCmp;
+    lines{end+1} = sprintf('[V2 k×1000 vs V1 Fixed] PosMaxRel=%.3f%% | ForceMaxRel=%.3f%% | MomentMaxRel=%.3f%% (%.1fs)', ...
+        regCmp.posMaxRelPct, regCmp.forceMaxRelPct, regCmp.momentMaxRelPct, resV2.elapsedSec);
+
+    resV3 = resByName.V3_gimbal_k1_dt001;
+    if ~isempty(resV3.flexAngles)
+        angMaxDeg = max(abs(resV3.flexAngles), [], 'all') * 180 / pi;
+        iSteady = resV3.t >= 20.0;
+        kVec = reshape(resV3.cfg.hingeK0, [1, 3, 1]);
+        M_el = -resV3.flexAngles(iSteady, :, :) .* kVec;
+        M_tot = resV3.constraintForces(iSteady, 4:6, 1:15);
+        mAbsMax = max(abs(M_tot), [], 'all');
+        diffSame = max(abs(M_tot - M_el), [], 'all') / max(1, mAbsMax);
+        diffFlip = max(abs(M_tot + M_el), [], 'all') / max(1, mAbsMax);
+        summary.elasticSelfCheck = struct('maxAngleDeg', angMaxDeg, ...
+            'relDiffSameSign', diffSame, 'relDiffFlipSign', diffFlip);
+        lines{end+1} = sprintf('[V3 M=k*theta Check] MaxHingeAngle=%.4f deg | RelDiff(same/flip)=%.3f%% / %.3f%%', ...
+            angMaxDeg, diffSame*100, diffFlip*100);
+    end
+
+    resV4 = resByName.V4_gimbal_k1_dt0005;
+    dtCmp = s4_compare_cases(resV3, resV4, [20.0, vDtConvEnd]);
+    summary.dtConvergence = dtCmp;
+    lines{end+1} = sprintf('[V4 dt=0.0005 vs V3 dt=0.001] PosMaxRel=%.4f%% | ForceMaxRel=%.4f%% | MomentMaxRel=%.4f%% (%.1fs)', ...
+        dtCmp.posMaxRelPct, dtCmp.forceMaxRelPct, dtCmp.momentMaxRelPct, resV4.elapsedSec);
 end
 
 function angs = s4_collect_flex_angles(nt)
