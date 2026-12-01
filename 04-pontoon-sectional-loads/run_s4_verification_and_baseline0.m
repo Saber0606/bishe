@@ -28,9 +28,9 @@ s4_skip_existing    = true;   % true = 自动跳过 s4_results/ 中配置完全�
 
 % 校准参数 (按需微调时长以平衡算力)
 s4_v_reg_endTime   = 40;      % V1 刚接规则波参考时长 [s]
-s4_v_k1000_endTime = 30;      % V2 k×1000 回归时长 [s] (ramp=5s, 稳态比对 15..30s)
-s4_v_k1000_solver  = 'ode14x';% V2 使用固定步长隐式刚性求解器 ode14x, 克服 k×1000 极高模态
-s4_v_k1000_dt      = 0.001;   % V2 步长 [s] (与 V1/V3 对齐)
+s4_v_k1000_endTime = 16;      % V2 k×1000 回归时长 [s] (ramp=5s, 稳态比对 [6, 16]s 完整 1 波周期, 约 35 分钟)
+s4_v_k1000_solver  = 'ode4';  % 实测 ode4 @ dt=2e-5 s 唯一稳定兼容 MooringNLStatic (2s 耗时 260s)
+s4_v_k1000_dt      = 2e-5;    % V2 ode4 稳定步长 [s]
 s4_v_dtconv_end    = 60;      % V3/V4 dt 收敛对比时长 [s]
 
 %% ==================== 1. 前置检查与环境备份 ====================
@@ -205,24 +205,15 @@ end
 function q = s4_build_verif_queue(parkedAeroMat, vRegEnd, vK1000End, vK1000Solver, vK1000Dt, vDtConvEnd)
     q = struct('name', {}, 'cfg', {}, 'phase', {});
 
-    % V0: 外柱分拆系泊静水平衡 (Fixed_ref, noWave, still)
-    c = s4_default_cfg();
-    c.slxFile = 'SModel_16body_s4_fixed_ref.slx';
-    c.waveType = 'noWave'; c.windMode = 'still'; c.windSpeed = 0;
-    c.aeroLoadsType = 0; c.aeroLoadsName = parkedAeroMat;
-    c.dt = 0.01; c.dtOut = 0.1; c.rampTime = 0; c.endTime = 30;
-    q(end+1) = struct('name', 'V0_fixed_split_still', 'cfg', c, 'phase', 'A');
+    % 基准规则波模板 (同 V1)
+    cReg = s4_default_cfg();
+    cReg.slxFile = 'SModel_16body_s4_fixed_ref.slx';
+    cReg.waveType = 'regular'; cReg.waveHeight = 2.0; cReg.wavePeriod = 10.0; cReg.waveDir = 0.0;
+    cReg.windMode = 'constant'; cReg.windSpeed = 10.59;
+    cReg.dt = 0.001; cReg.dtOut = 0.01; cReg.rampTime = 5.0; cReg.endTime = vRegEnd;
 
-    % V1: 分拆系泊 + Fixed 刚接规则波参考 (dt=0.001 s)
-    c = s4_default_cfg();
-    c.slxFile = 'SModel_16body_s4_fixed_ref.slx';
-    c.waveType = 'regular'; c.waveHeight = 2.0; c.wavePeriod = 10.0; c.waveDir = 0.0;
-    c.windMode = 'constant'; c.windSpeed = 10.59;
-    c.dt = 0.001; c.dtOut = 0.01; c.rampTime = 5.0; c.endTime = vRegEnd;
-    q(end+1) = struct('name', 'V1_fixed_split_reg', 'cfg', c, 'phase', 'A');
-
-    % V2: Gimbal k×1000 刚接回归校验 (ode14x 隐式定步长克服刚性模态)
-    c2 = c;
+    % V2 放第一位: Gimbal k×1000 刚接回归校验 (ode4 @ dt=2e-5s)
+    c2 = cReg;
     c2.slxFile = 'SModel_16body_s4.slx';
     c2.solver  = vK1000Solver;
     c2.hingeStiffnessScale = 1000.0;
@@ -232,7 +223,7 @@ function q = s4_build_verif_queue(parkedAeroMat, vRegEnd, vK1000End, vK1000Solve
     q(end+1) = struct('name', 'V2_gimbal_k1000_reg', 'cfg', c2, 'phase', 'A');
 
     % V3: Gimbal 1×k (1.0% 阻尼), dt = 0.001 s
-    c3 = c;
+    c3 = cReg;
     c3.slxFile = 'SModel_16body_s4.slx';
     c3.hingeStiffnessScale = 1.0;
     c3.hingeDampingScale   = 1.0;
@@ -245,6 +236,17 @@ function q = s4_build_verif_queue(parkedAeroMat, vRegEnd, vK1000End, vK1000Solve
     c4 = c3;
     c4.dt = 0.0005;
     q(end+1) = struct('name', 'V4_gimbal_k1_dt0005', 'cfg', c4, 'phase', 'A');
+
+    % V0: 外柱分拆系泊静水平衡 (若 s4_results/ 已有则自动跳过)
+    c0 = s4_default_cfg();
+    c0.slxFile = 'SModel_16body_s4_fixed_ref.slx';
+    c0.waveType = 'noWave'; c0.windMode = 'still'; c0.windSpeed = 0;
+    c0.aeroLoadsType = 0; c0.aeroLoadsName = parkedAeroMat;
+    c0.dt = 0.01; c0.dtOut = 0.1; c0.rampTime = 0; c0.endTime = 30;
+    q(end+1) = struct('name', 'V0_fixed_split_still', 'cfg', c0, 'phase', 'A');
+
+    % V1: 分拆系泊 + Fixed 刚接规则波参考 (若 s4_results/ 已有则自动跳过)
+    q(end+1) = struct('name', 'V1_fixed_split_reg', 'cfg', cReg, 'phase', 'A');
 end
 
 function cases = s4_build_baseline0_matrix(parkedAeroMat)
@@ -345,7 +347,8 @@ function [lines, summary] = s4_evaluate_phase_a(resByName, vK1000End, vDtConvEnd
 
     resV1 = resByName.V1_fixed_split_reg;
     resV2 = resByName.V2_gimbal_k1000_reg;
-    regCmp = s4_compare_cases(resV1, resV2, [15.0, vK1000End]);
+    regWin = [max(5.0, vK1000End - 10.0), vK1000End];
+    regCmp = s4_compare_cases(resV1, resV2, regWin);
     summary.k1000Regression = regCmp;
     lines{end+1} = sprintf('[V2 k×1000 vs V1 Fixed] PosMaxRel=%.3f%% | ForceMaxRel=%.3f%% | MomentMaxRel=%.3f%% (%.1fs)', ...
         regCmp.posMaxRelPct, regCmp.forceMaxRelPct, regCmp.momentMaxRelPct, resV2.elapsedSec);
