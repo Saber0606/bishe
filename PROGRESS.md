@@ -295,3 +295,17 @@ V2.5 时点（2026-11-09）总体约 30%，当时处于阶段 3 入口。
   - `01-single-body-validation/build-mesh-dat.py`：提取新导出 Deck 01/02、注入 `0199999`/`02ZLWL`/`02PMAS`、逐字节拼接 `futi_lowfreq.dat` Header 与 Deck 03–08 并自动检查 `z0_flat=0` / `z15_flat=0` / 湿面积（`8,038.282 m²`）/ 排水体积（`20,157.828 m³`），对 `futi_lowfreq.dat` 自测输出 SHA-256 完全一致（`db76cd01...`）；
   - `01-single-body-validation/verify-mesh-convergence.py`：从 `.LIS`/`.dat`/`.MES` 一体化提取全部指标、全频带 RMS、GCI 与通过判定，已对 `FUTI_LOWFREQ.LIS` 自测通过。
 - **当前状态**：网格收敛性任务仍为**待在 Windows 工作机执行**（`futi.db` 副本按 V2 脚本重划导出、运行 AQWA 粗/细两档后回传验收），不阻塞阶段 4 主线。
+
+## 2026-12-01（续）：阶段 4 Phase A 实机调试、`V0–V2` 实跑核验与 `1.00 Hz` 阻尼/步长标定
+
+- **实机底层排错三项固化**（Windows MATLAB R2025a / WEC-Sim v7.1.0）：
+  1. `wecSim.m` 第 42 行采用 `sim(..., 'SrcWorkspace', 'parent')`：`run_s4_verification_and_baseline0.m` 已改为顶层 `base` 直接调用 `wecSim;` 并加 `s4_skip_existing = true` 缓存续跑；
+  2. R2025a `Gimbal Joint` 右侧端口顺序实测为 `RConn(1)=F`、`RConn(2..4)=qx, qy, qz`（`rad`）、`RConn(5)=fc`（`N`）、`RConn(6)=tt`（`N·m`），已在 `build_SModel_16body_s4.m`（`724e76c`）修正并通过单位校验与编译；
+  3. 求解器实测：`ode14x` 与 `ode23t` 均因 `MooringNLStatic` 内部 `Memory + fminsearch` 不可微而发散/卡死，**`ode4` 显式定步长唯一稳定兼容**（单步约 `2.2 ms`，`V2 k×1000` 需 `dt = 2e-5 s` 过门）。
+- **Phase A 首轮实跑核验（`V0 / V1 / V2` 已出结果，未入仓二进制 `.mat` 留存工作机 `s4_results/`）**：
+  - **`V0`（外柱分拆系泊静水）**：`HeaveEnd = -0.6601 m`、总系泊垂向力 `-6.012 MN`、三线垂向力对称偏差 `0.3053%`、`C16max = 0.0`；
+  - **`V2`（`k×1000` @ `dt = 2e-5 s`，`16 s`，耗时 `1936.6 s`）vs `V1`（`Fixed` 分拆系泊）**：位姿全时程偏差 `PosMaxRel = 0.074%`；`C11` 经 `1.00 s` 滑均滤除 `31.37 Hz` 高频振铃后，波频段内力全通道高度重合（`My 0.40%`、`Mz 0.09%`、`T 0.14%`、`Vz 0.24%`、`Vy 0.06%`）；
+  - **`V3`（`omegaRef = 221` 旧版）弹性与模态发现**：$M = -k\theta$ 自检残差仅 **`0.020%`**（`MaxHingeAngle = 0.1051°`），`dt = 0.0005 vs 0.001 s` 收敛 `Pos 0.0040% / Force 0.71% / Moment 0.56%`；同时实测发现浮筒悬臂+外柱一阶真实弯曲模态在 **`1.00 Hz`（`6.28 rad/s`）**（`V2 k×1000` 恰在 `31.37 Hz ≈ √1000 Hz`），原 `omegaRef = 221` 仅给出 `0.028%` 实际阻尼比，使 `t=0` 启动冲击缓衰（`τ ≈ 96.5 s`）。
+- **阻尼标定与脚本定版（提交 `66bb34e` 已推送）**：
+  - 实测 `omegaRef = 6.28 rad/s`（真 `1.0%` 阻尼于 `1.00 Hz`）在 `ode4` 下于 `dt = 0.0005 s`（`2 s` 耗时 `~30 s`，`120 s` 约 `9 分钟/工况`）与 `dt = 0.00025 s` 均稳态 `[PASS]`；
+  - 已更新 `wecSimInputFile_16body_s4.m`、`run_s4_verification_and_baseline0.m`、`postprocess_s4_sectional_loads.m`：锁定 `hingeOmegaRef = 6.28`、主步长 `dt = 0.0005 s`、去瞬态 `0.65 * tEnd`；`V0/V1/V2` 命中缓存秒级跳过，待 Windows 补跑新 `V3/V4`（约 13.5 分钟）确认收敛后开启 Phase B `Baseline 0` 10 工况矩阵。
