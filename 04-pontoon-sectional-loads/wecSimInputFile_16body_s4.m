@@ -43,6 +43,7 @@ clear s4_here w7_cand w7_loaded;
 %% 1. 默认工况配置 (若当前目录存在 s4_case_cfg.mat 则覆盖)
 cfg = struct();
 cfg.slxFile             = 'SModel_16body_s4.slx';
+cfg.solver              = 'ode4';
 cfg.endTime             = 160;
 cfg.rampTime            = 20;
 cfg.dt                  = 0.001;         % 柔性铰步长 <= 0.001 s
@@ -96,7 +97,7 @@ simu.startTime        = 0;
 simu.rampTime         = cfg.rampTime;
 simu.endTime          = cfg.endTime;
 simu.rho              = 1025;
-simu.solver           = 'ode4';
+simu.solver           = cfg.solver;
 simu.dt               = cfg.dt;
 simu.stateSpace       = 0;
 simu.domainSize       = 300;

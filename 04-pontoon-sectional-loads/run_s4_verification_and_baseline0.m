@@ -27,8 +27,9 @@ s4_run_postprocess  = true;   % 运行结束后自动统计 15 截面内力与�
 
 % 校准参数 (按需微调时长以平衡算力)
 s4_v_reg_endTime   = 40;      % V1 刚接规则波参考时长 [s]
-s4_v_k1000_endTime = 25;      % V2 k×1000 专设短窗 [s] (ramp=5s, 稳态比对 15..25s)
-s4_v_k1000_dt      = 5e-5;    % V2 ode4 稳定步长 [s]
+s4_v_k1000_endTime = 30;      % V2 k×1000 回归时长 [s] (ramp=5s, 稳态比对 15..30s)
+s4_v_k1000_solver  = 'ode14x';% V2 使用固定步长隐式刚性求解器 ode14x, 克服 k×1000 极高模态
+s4_v_k1000_dt      = 0.001;   % V2 步长 [s] (与 V1/V3 对齐)
 s4_v_dtconv_end    = 60;      % V3/V4 dt 收敛对比时长 [s]
 
 %% ==================== 1. 前置检查与环境备份 ====================
@@ -70,7 +71,7 @@ copyfile('wecSimInputFile_16body_s4.m', 'wecSimInputFile.m');
 %% ==================== 2. 组装工况队列 ====================
 s4_queue = struct('name', {}, 'cfg', {}, 'phase', {});
 if s4_run_verification
-    s4_vq = s4_build_verif_queue(s4_parked_aero, s4_v_reg_endTime, s4_v_k1000_endTime, s4_v_k1000_dt, s4_v_dtconv_end);
+    s4_vq = s4_build_verif_queue(s4_parked_aero, s4_v_reg_endTime, s4_v_k1000_endTime, s4_v_k1000_solver, s4_v_k1000_dt, s4_v_dtconv_end);
     for s4_k = 1:numel(s4_vq)
         s4_queue(end+1) = s4_vq(s4_k); %#ok<SAGROW>
     end
@@ -100,8 +101,8 @@ for s4_iq = 1:numel(s4_queue)
           flexAngle6_out flexAngle7_out flexAngle8_out flexAngle9_out flexAngle10_out ...
           flexAngle11_out flexAngle12_out flexAngle13_out flexAngle14_out flexAngle15_out;
 
-    fprintf('\n[%s %d/%d] slx=%s | wave=%s (H=%.1f, T=%.1f, dir=%.0f) | wind=%s %.2f | dt=%.1e | end=%.0fs\n', ...
-        s4_item.name, s4_iq, numel(s4_queue), cfg.slxFile, cfg.waveType, cfg.waveHeight, cfg.wavePeriod, ...
+    fprintf('\n[%s %d/%d] slx=%s | solver=%s | wave=%s (H=%.1f, T=%.1f, dir=%.0f) | wind=%s %.2f | dt=%.1e | end=%.0fs\n', ...
+        s4_item.name, s4_iq, numel(s4_queue), cfg.slxFile, cfg.solver, cfg.waveType, cfg.waveHeight, cfg.wavePeriod, ...
         cfg.waveDir, cfg.windMode, cfg.windSpeed, cfg.dt, cfg.endTime);
 
     s4_t0 = tic;
@@ -113,10 +114,9 @@ for s4_iq = 1:numel(s4_queue)
 
     if strcmp(s4_item.name, 'V1_fixed_split_reg') && s4_run_verification
         s4_secPerStep = s4_elapsed / (s4_item.cfg.endTime / s4_item.cfg.dt);
-        s4_estV2Min = s4_secPerStep * (s4_v_k1000_endTime / s4_v_k1000_dt) / 60;
-        fprintf('[info] V1 实测单步耗时 %.3f ms, 预计 V2 (k×1000, %.0fs @ dt=%.1es) 约需 %.1f 分钟...\n', ...
-            s4_secPerStep*1e3, s4_v_k1000_endTime, s4_v_k1000_dt, s4_estV2Min);
-        clear s4_secPerStep s4_estV2Min;
+        fprintf('[info] V1 (ode4, dt=0.001) 耗时 %.1fs (单步 %.3f ms), 下面进入 V2 (k×1000, %s, dt=%.4g)...\n', ...
+            s4_elapsed, s4_secPerStep*1e3, s4_v_k1000_solver, s4_v_k1000_dt);
+        clear s4_secPerStep;
     end
 
     if strcmp(s4_item.phase, 'B0')
@@ -162,6 +162,7 @@ fprintf('\n[DONE] 阶段 4 批处理任务执行完毕，结果已写入 %s/\n',
 function cfg = s4_default_cfg()
     cfg = struct();
     cfg.slxFile             = 'SModel_16body_s4.slx';
+    cfg.solver              = 'ode4';
     cfg.endTime             = 160;
     cfg.rampTime            = 20;
     cfg.dt                  = 0.001;
@@ -186,7 +187,7 @@ function cfg = s4_default_cfg()
     cfg.hingeDampingScale   = 1.0;
 end
 
-function q = s4_build_verif_queue(parkedAeroMat, vRegEnd, vK1000End, vK1000Dt, vDtConvEnd)
+function q = s4_build_verif_queue(parkedAeroMat, vRegEnd, vK1000End, vK1000Solver, vK1000Dt, vDtConvEnd)
     q = struct('name', {}, 'cfg', {}, 'phase', {});
 
     % V0: 外柱分拆系泊静水平衡 (Fixed_ref, noWave, still)
@@ -205,9 +206,10 @@ function q = s4_build_verif_queue(parkedAeroMat, vRegEnd, vK1000End, vK1000Dt, v
     c.dt = 0.001; c.dtOut = 0.01; c.rampTime = 5.0; c.endTime = vRegEnd;
     q(end+1) = struct('name', 'V1_fixed_split_reg', 'cfg', c, 'phase', 'A');
 
-    % V2: Gimbal k×1000 刚接回归校验
+    % V2: Gimbal k×1000 刚接回归校验 (ode14x 隐式定步长克服刚性模态)
     c2 = c;
     c2.slxFile = 'SModel_16body_s4.slx';
+    c2.solver  = vK1000Solver;
     c2.hingeStiffnessScale = 1000.0;
     c2.hingeDampingScale   = 1.0;
     c2.dt      = vK1000Dt;
