@@ -225,11 +225,13 @@ function convert_fixed_to_gimbal(conPath, ic)
     assert(numel(gjPH.LConn) == 1 && numel(gjPH.RConn) == 6, ...
         'Gimbal Joint 端口数异常: LConn=%d, RConn=%d (预期 1 与 6)', numel(gjPH.LConn), numel(gjPH.RConn));
 
-    % 连接 B -> LConn1, RConn1 -> F, RConn2(fc) -> PS1, RConn3(tt) -> PS2
+    % R2025a Gimbal Joint 右侧端口自上而下顺序为:
+    %   RConn(1)=F, RConn(2)=qx, RConn(3)=qy, RConn(4)=qz, RConn(5)=fc, RConn(6)=tt
+    % (轴级传感排在复合力矩传感之前)
     add_line(conPath, remotePorts(1), gjPH.LConn(1), 'autorouting', 'on');
     add_line(conPath, gjPH.RConn(1),  remotePorts(2), 'autorouting', 'on');
-    add_line(conPath, gjPH.RConn(2),  remotePorts(3), 'autorouting', 'on');
-    add_line(conPath, gjPH.RConn(3),  remotePorts(4), 'autorouting', 'on');
+    add_line(conPath, gjPH.RConn(5),  remotePorts(3), 'autorouting', 'on');
+    add_line(conPath, gjPH.RConn(6),  remotePorts(4), 'autorouting', 'on');
 
     % 额外导出 3 轴相对转角 [qx, qy, qz] (rad) 到 flexAngle<ic>_out，供 M=k*theta 自检
     psList  = find_system(conPath, 'SearchDepth', 1, 'LookUnderMasks', 'all', 'RegExp', 'on', 'Name', '^PS-Simulink');
@@ -264,7 +266,7 @@ function convert_fixed_to_gimbal(conPath, ic)
                 set_param(psAngPath, 'OutputSignalUnit', 'rad');
             end
             psPH = get_param(psAngPath, 'PortHandles');
-            add_line(conPath, gjPH.RConn(3 + ax), psPH.LConn(1), 'autorouting', 'on');
+            add_line(conPath, gjPH.RConn(1 + ax), psPH.LConn(1), 'autorouting', 'on');
             add_line(conPath, psPH.Outport(1), muxPH.Inport(ax), 'autorouting', 'on');
         end
     end
