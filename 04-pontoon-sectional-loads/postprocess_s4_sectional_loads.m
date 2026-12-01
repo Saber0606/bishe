@@ -66,7 +66,7 @@ for im = 1:numel(mats)
     txtLines{end+1} = sprintf('  %-4s %-4s %-7s | %8s %8s %8s | %8s %8s %8s | %8s %8s | %6s %6s', ...
         'Arm', 'Sec', 'r(m)', 'N_absMN', 'Vz_absMN', 'Vy_absMN', 'T_absMNm', 'My_absMNm', 'Mz_absMNm', 'VM37.6', 'VM30.0', 'SF37.6', 'SF30.0');
 
-    caseSecs = repmat(struct(), 15, 1);
+    caseSecs = [];
     maxVM376 = -inf; maxSecIdx = 1;
     maxVM300 = -inf;
 
@@ -102,7 +102,11 @@ for im = 1:numel(mats)
             'vmMax_376_MPa', sMax376, 'vmMean_376_MPa', mean(vm376), 'vmRms_376_MPa', sqrt(mean(vm376.^2)), ...
             'vmMax_300_MPa', sMax300, 'vmMean_300_MPa', mean(vm300), 'vmRms_300_MPa', sqrt(mean(vm300.^2)), ...
             'SFy_376', sf376, 'SFy_300', sf300);
-        caseSecs(ic) = secStruct;
+        if ic == 1
+            caseSecs = repmat(secStruct, 15, 1);
+        else
+            caseSecs(ic) = secStruct;
+        end
 
         csvRows(end+1, :) = {cname, ic, chainLabels{ic}, ifaceLabels{ic}, rPos, ...
             mean(N)/1e6, max(abs(N))/1e6, max(abs(Vy))/1e6, max(abs(Vz))/1e6, ...
