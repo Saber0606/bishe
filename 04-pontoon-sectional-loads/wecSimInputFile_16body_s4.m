@@ -44,10 +44,10 @@ clear s4_here w7_cand w7_loaded;
 cfg = struct();
 cfg.slxFile             = 'SModel_16body_s4.slx';
 cfg.solver              = 'ode4';
-cfg.endTime             = 160;
+cfg.endTime             = 120;
 cfg.rampTime            = 20;
-cfg.dt                  = 0.001;         % 柔性铰步长 <= 0.001 s
-cfg.dtOut               = 0.01;          % 100 Hz 输出采样 (覆盖 ~35 Hz 局部模态)
+cfg.dt                  = 0.0005;        % 柔性铰步长 <= 0.001 s (实测 ode4+6.28rad/s 稳定且快)
+cfg.dtOut               = 0.01;          % 100 Hz 输出采样 (覆盖 1 Hz 主弯曲与局部模态)
 cfg.cicDt               = 0.1;           % 对齐 futi_16body.h5 原生 IRF 0.1 s 采样
 cfg.cicEndTime          = 60;
 cfg.saveWorkspace       = 0;
@@ -68,7 +68,7 @@ cfg.aeroLoadsName       = fullfile('mostData', 'windTurbine', 'aeroloads', 'Aero
 cfg.hingeK0             = [3.04e11, 3.54e11, 8.53e11]; % [Torsion, VerticalBend, HorizontalBend] N*m/rad
 cfg.hingeStiffnessScale = 1.0;           % 1.0 = 柔性铰正版; 1000.0 = k×1000 刚接回归
 cfg.hingeZeta           = 0.01;          % 1.0% 结构阻尼比 (Saber 拍板)
-cfg.hingeOmegaRef       = 221.0;         % [rad/s] 单铰局部模态参考角频率 (路线 §9.4)
+cfg.hingeOmegaRef       = 6.28;          % [rad/s] 实测一阶浮筒弯曲模态 1.00 Hz (取代原无外柱单铰估算 221)
 cfg.hingeDampingScale   = 1.0;           % 1.0 = 启用 1.0% 阻尼; 0.0 = 无阻尼对照
 
 if isfile('s4_case_cfg.mat')

@@ -178,9 +178,9 @@ function cfg = s4_default_cfg()
     cfg = struct();
     cfg.slxFile             = 'SModel_16body_s4.slx';
     cfg.solver              = 'ode4';
-    cfg.endTime             = 160;
+    cfg.endTime             = 120;
     cfg.rampTime            = 20;
-    cfg.dt                  = 0.001;
+    cfg.dt                  = 0.0005;
     cfg.dtOut               = 0.01;
     cfg.cicDt               = 0.1;
     cfg.cicEndTime          = 60;
@@ -198,21 +198,22 @@ function cfg = s4_default_cfg()
     cfg.hingeK0             = [3.04e11, 3.54e11, 8.53e11];
     cfg.hingeStiffnessScale = 1.0;
     cfg.hingeZeta           = 0.01;
-    cfg.hingeOmegaRef       = 221.0;
+    cfg.hingeOmegaRef       = 6.28;
     cfg.hingeDampingScale   = 1.0;
 end
 
 function q = s4_build_verif_queue(parkedAeroMat, vRegEnd, vK1000End, vK1000Solver, vK1000Dt, vDtConvEnd)
     q = struct('name', {}, 'cfg', {}, 'phase', {});
 
-    % 基准规则波模板 (同 V1)
+    % 基准规则波模板 (保持 V0/V1/V2 历史兼容参数以直接命中 s4_results 缓存)
     cReg = s4_default_cfg();
     cReg.slxFile = 'SModel_16body_s4_fixed_ref.slx';
     cReg.waveType = 'regular'; cReg.waveHeight = 2.0; cReg.wavePeriod = 10.0; cReg.waveDir = 0.0;
     cReg.windMode = 'constant'; cReg.windSpeed = 10.59;
     cReg.dt = 0.001; cReg.dtOut = 0.01; cReg.rampTime = 5.0; cReg.endTime = vRegEnd;
+    cReg.hingeOmegaRef = 221.0;
 
-    % V2 放第一位: Gimbal k×1000 刚接回归校验 (ode4 @ dt=2e-5s)
+    % V2 放第一位: Gimbal k×1000 刚接回归 (保持 omegaRef=221 命中已跑缓存)
     c2 = cReg;
     c2.slxFile = 'SModel_16body_s4.slx';
     c2.solver  = vK1000Solver;
@@ -222,30 +223,32 @@ function q = s4_build_verif_queue(parkedAeroMat, vRegEnd, vK1000End, vK1000Solve
     c2.endTime = vK1000End;
     q(end+1) = struct('name', 'V2_gimbal_k1000_reg', 'cfg', c2, 'phase', 'A');
 
-    % V3: Gimbal 1×k (1.0% 阻尼), dt = 0.001 s
+    % V3: Gimbal 1×k (标定至 1.00 Hz 一阶弯曲模态 1.0% 阻尼, dt=0.0005 s)
     c3 = cReg;
     c3.slxFile = 'SModel_16body_s4.slx';
     c3.hingeStiffnessScale = 1.0;
     c3.hingeDampingScale   = 1.0;
-    c3.dt       = 0.001;
+    c3.hingeOmegaRef       = 6.28;
+    c3.dt       = 0.0005;
     c3.rampTime = 10.0;
     c3.endTime  = vDtConvEnd;
-    q(end+1) = struct('name', 'V3_gimbal_k1_dt001', 'cfg', c3, 'phase', 'A');
+    q(end+1) = struct('name', 'V3_gimbal_k1_dt0005_w628', 'cfg', c3, 'phase', 'A');
 
-    % V4: Gimbal 1×k (1.0% 阻尼), dt = 0.0005 s 步长收敛检验
+    % V4: Gimbal 1×k (omegaRef=6.28, dt=0.00025 s 步长收敛检验)
     c4 = c3;
-    c4.dt = 0.0005;
-    q(end+1) = struct('name', 'V4_gimbal_k1_dt0005', 'cfg', c4, 'phase', 'A');
+    c4.dt = 0.00025;
+    q(end+1) = struct('name', 'V4_gimbal_k1_dt00025_w628', 'cfg', c4, 'phase', 'A');
 
-    % V0: 外柱分拆系泊静水平衡 (若 s4_results/ 已有则自动跳过)
+    % V0: 外柱分拆系泊静水平衡 (直接命中已跑缓存)
     c0 = s4_default_cfg();
     c0.slxFile = 'SModel_16body_s4_fixed_ref.slx';
     c0.waveType = 'noWave'; c0.windMode = 'still'; c0.windSpeed = 0;
     c0.aeroLoadsType = 0; c0.aeroLoadsName = parkedAeroMat;
     c0.dt = 0.01; c0.dtOut = 0.1; c0.rampTime = 0; c0.endTime = 30;
+    c0.hingeOmegaRef = 221.0;
     q(end+1) = struct('name', 'V0_fixed_split_still', 'cfg', c0, 'phase', 'A');
 
-    % V1: 分拆系泊 + Fixed 刚接规则波参考 (若 s4_results/ 已有则自动跳过)
+    % V1: 分拆系泊 + Fixed 刚接规则波参考 (直接命中已跑缓存)
     q(end+1) = struct('name', 'V1_fixed_split_reg', 'cfg', cReg, 'phase', 'A');
 end
 
@@ -260,22 +263,22 @@ function cases = s4_build_baseline0_matrix(parkedAeroMat)
 
     c = s4_default_cfg();
     c.waveType = 'regular'; c.waveHeight = 2.0; c.wavePeriod = 8.0; c.waveDir = 0.0;
-    c.windMode = 'constant'; c.windSpeed = 8.0; c.rampTime = 20; c.endTime = 160;
+    c.windMode = 'constant'; c.windSpeed = 8.0; c.rampTime = 20; c.endTime = 120;
     cases(end+1) = struct('name', 'B0_LC1_below_8mps', 'cfg', c, 'phase', 'B0');
 
     c = s4_default_cfg();
     c.waveType = 'regular'; c.waveHeight = 3.0; c.wavePeriod = 10.0; c.waveDir = 0.0;
-    c.windMode = 'constant'; c.windSpeed = 10.59; c.rampTime = 20; c.endTime = 160;
+    c.windMode = 'constant'; c.windSpeed = 10.59; c.rampTime = 20; c.endTime = 120;
     cases(end+1) = struct('name', 'B0_LC2_rated_reg', 'cfg', c, 'phase', 'B0');
 
     c = s4_default_cfg();
     c.waveType = 'regular'; c.waveHeight = 4.0; c.wavePeriod = 12.0; c.waveDir = 0.0;
-    c.windMode = 'constant'; c.windSpeed = 18.0; c.rampTime = 20; c.endTime = 160;
+    c.windMode = 'constant'; c.windSpeed = 18.0; c.rampTime = 20; c.endTime = 120;
     cases(end+1) = struct('name', 'B0_LC3_above_18mps', 'cfg', c, 'phase', 'B0');
 
     c = s4_default_cfg();
     c.waveType = 'regular'; c.waveHeight = 3.0; c.wavePeriod = 10.0; c.waveDir = 60.0;
-    c.windMode = 'constant'; c.windSpeed = 10.59; c.rampTime = 20; c.endTime = 160;
+    c.windMode = 'constant'; c.windSpeed = 10.59; c.rampTime = 20; c.endTime = 120;
     cases(end+1) = struct('name', 'B0_LC4_misaligned60', 'cfg', c, 'phase', 'B0');
 
     c = s4_default_cfg();
@@ -350,29 +353,43 @@ function [lines, summary] = s4_evaluate_phase_a(resByName, vK1000End, vDtConvEnd
     regWin = [max(5.0, vK1000End - 10.0), vK1000End];
     regCmp = s4_compare_cases(resV1, resV2, regWin);
     summary.k1000Regression = regCmp;
-    lines{end+1} = sprintf('[V2 k×1000 vs V1 Fixed] PosMaxRel=%.3f%% | ForceMaxRel=%.3f%% | MomentMaxRel=%.3f%% (%.1fs)', ...
-        regCmp.posMaxRelPct, regCmp.forceMaxRelPct, regCmp.momentMaxRelPct, resV2.elapsedSec);
+    lines{end+1} = sprintf('[V2 k×1000 vs V1 Fixed] PosMaxRel=%.3f%% | WaveBand(1s LP) Force=%.3f%%, Moment=%.3f%% | Raw(with 31Hz) Force=%.3f%%, Moment=%.3f%% (%.1fs)', ...
+        regCmp.posMaxRelPct, regCmp.lpForceMaxRelPct, regCmp.lpMomentMaxRelPct, regCmp.forceMaxRelPct, regCmp.momentMaxRelPct, resV2.elapsedSec);
 
-    resV3 = resByName.V3_gimbal_k1_dt001;
+    resV3 = resByName.V3_gimbal_k1_dt0005_w628;
     if ~isempty(resV3.flexAngles)
         angMaxDeg = max(abs(resV3.flexAngles), [], 'all') * 180 / pi;
         iSteady = resV3.t >= 20.0;
         kVec = reshape(resV3.cfg.hingeK0, [1, 3, 1]);
-        M_el = -resV3.flexAngles(iSteady, :, :) .* kVec;
+        cVec = reshape(resV3.cfg.hingeDampingScale * (2.0 * resV3.cfg.hingeZeta / resV3.cfg.hingeOmegaRef) .* resV3.cfg.hingeK0, [1, 3, 1]);
+        dtOutStep = median(diff(resV3.t));
+        angA = resV3.flexAngles;
+        angV = zeros(size(angA));
+        angV(1,:,:) = (angA(2,:,:) - angA(1,:,:)) / dtOutStep;
+        angV(2:end-1,:,:) = (angA(3:end,:,:) - angA(1:end-2,:,:)) / (2*dtOutStep);
+        angV(end,:,:) = (angA(end,:,:) - angA(end-1,:,:)) / dtOutStep;
+        M_el = -angA(iSteady, :, :) .* kVec - angV(iSteady, :, :) .* cVec;
         M_tot = resV3.constraintForces(iSteady, 4:6, 1:15);
         mAbsMax = max(abs(M_tot), [], 'all');
         diffSame = max(abs(M_tot - M_el), [], 'all') / max(1, mAbsMax);
         diffFlip = max(abs(M_tot + M_el), [], 'all') / max(1, mAbsMax);
+
+        % 检验 1.00 Hz 弯曲瞬态在 1% 阻尼下 [10,20]s -> [50,60]s 衰减比
+        m10 = resV3.t >= 10 & resV3.t <= 20;
+        m50 = resV3.t >= 50 & resV3.t <= 60;
+        hf10 = std(resV3.constraintForces(m10, 5, 11) - movmean(resV3.constraintForces(m10, 5, 11), 101));
+        hf50 = std(resV3.constraintForces(m50, 5, 11) - movmean(resV3.constraintForces(m50, 5, 11), 101));
         summary.elasticSelfCheck = struct('maxAngleDeg', angMaxDeg, ...
-            'relDiffSameSign', diffSame, 'relDiffFlipSign', diffFlip);
-        lines{end+1} = sprintf('[V3 M=k*theta Check] MaxHingeAngle=%.4f deg | RelDiff(same/flip)=%.3f%% / %.3f%%', ...
-            angMaxDeg, diffSame*100, diffFlip*100);
+            'relDiffSameSign', diffSame, 'relDiffFlipSign', diffFlip, ...
+            'hf10Std', hf10, 'hf50Std', hf50, 'hfDecayRatio', hf50 / max(1, hf10));
+        lines{end+1} = sprintf('[V3 M=k*theta+c*w Check] MaxAngle=%.4f deg | RelDiff(same/flip)=%.3f%% / %.3f%% | >=1Hz Decay(50-60/10-20s)=%.3f (%.1fs)', ...
+            angMaxDeg, diffSame*100, diffFlip*100, hf50 / max(1, hf10), resV3.elapsedSec);
     end
 
-    resV4 = resByName.V4_gimbal_k1_dt0005;
+    resV4 = resByName.V4_gimbal_k1_dt00025_w628;
     dtCmp = s4_compare_cases(resV3, resV4, [20.0, vDtConvEnd]);
     summary.dtConvergence = dtCmp;
-    lines{end+1} = sprintf('[V4 dt=0.0005 vs V3 dt=0.001] PosMaxRel=%.4f%% | ForceMaxRel=%.4f%% | MomentMaxRel=%.4f%% (%.1fs)', ...
+    lines{end+1} = sprintf('[V4 dt=0.00025 vs V3 dt=0.0005] PosMaxRel=%.4f%% | ForceMaxRel=%.4f%% | MomentMaxRel=%.4f%% (%.1fs)', ...
         dtCmp.posMaxRelPct, dtCmp.forceMaxRelPct, dtCmp.momentMaxRelPct, resV4.elapsedSec);
 end
 
@@ -426,12 +443,18 @@ function cmp = s4_compare_cases(refRes, testRes, win)
 
     fMaxRel = 0;
     mMaxRel = 0;
+    lpFMaxRel = 0;
+    lpMMaxRel = 0;
+    nLP = max(1, round(1.0 / max(median(diff(tCommon)), 1e-4)) + 1);
     for ic = 1:15
         fRef  = interp1(refRes.t(iRef), refRes.constraintForces(iRef, 1:3, ic), tCommon, 'linear', 'extrap');
         fTest = testRes.constraintForces(iTest, 1:3, ic);
         fScale = max(abs(fRef), [], 'all');
         if fScale > 1e3
             fMaxRel = max(fMaxRel, max(abs(fTest - fRef), [], 'all') / fScale * 100);
+            fRefLP  = movmean(fRef, nLP, 1);
+            fTestLP = movmean(fTest, nLP, 1);
+            lpFMaxRel = max(lpFMaxRel, max(abs(fTestLP - fRefLP), [], 'all') / max(abs(fRefLP), [], 'all') * 100);
         end
 
         mRef  = interp1(refRes.t(iRef), refRes.constraintForces(iRef, 4:6, ic), tCommon, 'linear', 'extrap');
@@ -439,19 +462,26 @@ function cmp = s4_compare_cases(refRes, testRes, win)
         mScale = max(abs(mRef), [], 'all');
         if mScale > 1e4
             mMaxRel = max(mMaxRel, max(abs(mTest - mRef), [], 'all') / mScale * 100);
+            mRefLP  = movmean(mRef, nLP, 1);
+            mTestLP = movmean(mTest, nLP, 1);
+            lpMMaxRel = max(lpMMaxRel, max(abs(mTestLP - mRefLP), [], 'all') / max(abs(mRefLP), [], 'all') * 100);
         end
     end
 
     cmp = struct('window', win, ...
         'posMaxRelPct', max(posRel), ...
         'forceMaxRelPct', fMaxRel, ...
-        'momentMaxRelPct', mMaxRel);
+        'momentMaxRelPct', mMaxRel, ...
+        'lpForceMaxRelPct', lpFMaxRel, ...
+        'lpMomentMaxRelPct', lpMMaxRel);
 end
 
 function ok = s4_cfg_matches(a, b)
     if ~isfield(a, 'solver'), a.solver = 'ode4'; end
     if ~isfield(b, 'solver'), b.solver = 'ode4'; end
-    keys = {'slxFile','solver','endTime','rampTime','dt','waveType','waveHeight','wavePeriod','waveDir','dampingVer','windMode','windSpeed','hingeStiffnessScale','hingeDampingScale'};
+    if ~isfield(a, 'hingeOmegaRef'), a.hingeOmegaRef = 221.0; end
+    if ~isfield(b, 'hingeOmegaRef'), b.hingeOmegaRef = 221.0; end
+    keys = {'slxFile','solver','endTime','rampTime','dt','waveType','waveHeight','wavePeriod','waveDir','dampingVer','windMode','windSpeed','hingeStiffnessScale','hingeDampingScale','hingeOmegaRef'};
     ok = true;
     for i = 1:numel(keys)
         k = keys{i};

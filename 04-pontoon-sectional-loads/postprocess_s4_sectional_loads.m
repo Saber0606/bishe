@@ -162,14 +162,14 @@ function iWin = s4_steady_mask(t, cfg)
             t0 = max(0.5 * tEnd, tEnd - 20.0);
         case 'regular'
             T = max(cfg.wavePeriod, 1.0);
-            tSkip = max(cfg.rampTime + 2.0 * T, 0.4 * tEnd);
+            tSkip = max(cfg.rampTime + 2.0 * T, 0.65 * tEnd);
             if tEnd - tSkip < T
                 tSkip = max(cfg.rampTime, tEnd - 2.0 * T);
             end
             nCyc = max(1, floor((tEnd - tSkip) / T));
             t0 = tEnd - nCyc * T;
         case 'irregular'
-            t0 = min(max(cfg.rampTime, 60.0), 0.4 * tEnd);
+            t0 = min(max(cfg.rampTime, 100.0), 0.4 * tEnd);
         otherwise
             t0 = 0.5 * tEnd;
     end
