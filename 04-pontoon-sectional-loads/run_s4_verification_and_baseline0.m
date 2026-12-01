@@ -24,6 +24,7 @@
 s4_run_verification = true;   % Phase A: 系泊分拆 + k×1000 回归 + dt 收敛
 s4_run_baseline0    = false;  % Phase B: Baseline 0 工况矩阵与阻尼敏感性 (通过 Phase A 后改 true)
 s4_run_postprocess  = true;   % 运行结束后自动统计 15 截面内力与应力
+s4_skip_existing    = true;   % true = 自动跳过 s4_results/ 中配置完全一致的已跑工况 (V0/V1 无需重跑)
 
 % 校准参数 (按需微调时长以平衡算力)
 s4_v_reg_endTime   = 40;      % V1 刚接规则波参考时长 [s]
@@ -95,6 +96,20 @@ s4_resByName = struct();
 %% ==================== 3. 顶层循环直接调用 wecSim (确保 base 为 SrcWorkspace) ====================
 for s4_iq = 1:numel(s4_queue)
     s4_item = s4_queue(s4_iq);
+    s4_matPath = fullfile(s4_res_dir, [s4_item.name '.mat']);
+    if s4_skip_existing && isfile(s4_matPath)
+        s4_cached = load(s4_matPath);
+        if isfield(s4_cached, 'cfg') && s4_cfg_matches(s4_cached.cfg, s4_item.cfg)
+            s4_resByName.(s4_item.name) = s4_cached;
+            fprintf('[Skip/Cached %d/%d] %s 配置一致，已直接载入缓存 (%s)\n', ...
+                s4_iq, numel(s4_queue), s4_item.name, s4_matPath);
+            clear s4_cached s4_matPath;
+            continue;
+        end
+        clear s4_cached;
+    end
+    clear s4_matPath;
+
     cfg = s4_item.cfg;
     save('s4_case_cfg.mat', 'cfg');
     clear simOut flexAngle1_out flexAngle2_out flexAngle3_out flexAngle4_out flexAngle5_out ...
@@ -428,6 +443,20 @@ function cmp = s4_compare_cases(refRes, testRes, win)
         'posMaxRelPct', max(posRel), ...
         'forceMaxRelPct', fMaxRel, ...
         'momentMaxRelPct', mMaxRel);
+end
+
+function ok = s4_cfg_matches(a, b)
+    if ~isfield(a, 'solver'), a.solver = 'ode4'; end
+    if ~isfield(b, 'solver'), b.solver = 'ode4'; end
+    keys = {'slxFile','solver','endTime','rampTime','dt','waveType','waveHeight','wavePeriod','waveDir','dampingVer','windMode','windSpeed','hingeStiffnessScale','hingeDampingScale'};
+    ok = true;
+    for i = 1:numel(keys)
+        k = keys{i};
+        if ~isfield(a, k) || ~isfield(b, k) || ~isequal(a.(k), b.(k))
+            ok = false;
+            return;
+        end
+    end
 end
 
 function s4_restore_env(bakFile)
