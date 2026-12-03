@@ -44,6 +44,7 @@ clear s4_here w7_cand w7_loaded;
 cfg = struct();
 cfg.slxFile             = 'SModel_16body_s4.slx';
 cfg.solver              = 'ode4';
+cfg.simuMode            = 'normal';      % 'normal' | 'accelerator'
 cfg.endTime             = 120;
 cfg.rampTime            = 20;
 cfg.dt                  = 0.0005;        % 柔性铰步长 <= 0.001 s (实测 ode4+6.28rad/s 稳定且快)
@@ -51,6 +52,8 @@ cfg.dtOut               = 0.01;          % 100 Hz 输出采样 (覆盖 1 Hz 主�
 cfg.cicDt               = 0.1;           % 对齐 futi_16body.h5 原生 IRF 0.1 s 采样
 cfg.cicEndTime          = 60;
 cfg.saveWorkspace       = 0;
+cfg.h5File              = 'futi_16body.h5';
+cfg.mostDataDir         = 'mostData';
 
 cfg.waveType            = 'regular';     % 'noWave' | 'noWaveCIC' | 'regular' | 'irregular'
 cfg.waveHeight          = 2.0;           % regular: H [m]; irregular: Hs [m]
@@ -91,7 +94,10 @@ assignin('base', 'hingeC', hingeC);
 %% 2. Simulation class
 simu = simulationClass();
 simu.simMechanicsFile = cfg.slxFile;
-simu.mode             = 'normal';
+if ~isfield(cfg, 'simuMode') || isempty(cfg.simuMode)
+    cfg.simuMode = 'normal';
+end
+simu.mode             = cfg.simuMode;
 simu.explorer         = 'off';
 simu.startTime        = 0;
 simu.rampTime         = cfg.rampTime;
@@ -163,8 +169,14 @@ switch upper(cfg.dampingVer)
 end
 
 %% 5. Body class (16 bodies, 保持 Body1 = 1,120.10 t 不扣减)
+if ~isfield(cfg, 'h5File') || isempty(cfg.h5File)
+    cfg.h5File = 'futi_16body.h5';
+end
+if ~isfield(cfg, 'mostDataDir') || isempty(cfg.mostDataDir)
+    cfg.mostDataDir = 'mostData';
+end
 for i = 1:16
-    body(i) = bodyClass('futi_16body.h5'); %#ok<SAGROW>
+    body(i) = bodyClass(cfg.h5File); %#ok<SAGROW>
     body(i).mass            = bodyMass(i);
     body(i).inertia         = bodyInertiaDiag(i,:);
     body(i).inertiaProducts = bodyInertiaProducts(i,:);
@@ -184,12 +196,12 @@ switch lower(cfg.windMode)
         wind.directions       = [1 0 0; 1 0 0];
     case 'turbulent'
         wind.constantWindFlag = 0;
-        wind.windDataFile     = fullfile('mostData', 'turbSim', sprintf('WIND_%gmps.mat', cfg.windSpeed));
+        wind.windDataFile     = fullfile(cfg.mostDataDir, 'turbSim', sprintf('WIND_%gmps.mat', cfg.windSpeed));
     otherwise
         error('Unsupported windMode: %s', cfg.windMode);
 end
 
-load(fullfile('mostData', 'windTurbine', 'control', 'SteadyStates_IEA15MW.mat'));
+load(fullfile(cfg.mostDataDir, 'windTurbine', 'control', 'SteadyStates_IEA15MW.mat'));
 windTurbine(1) = windTurbineClass('IEA15MW');
 windTurbine(1).aeroLoadsType = cfg.aeroLoadsType;
 windTurbine(1).control       = 0;
@@ -203,9 +215,9 @@ else
     windTurbine(1).GenTorque0 = interp1(SteadyStates.ROSCO.SS.WINDSPEED, SteadyStates.ROSCO.SS.TORQUE, cfg.windSpeed);
 end
 windTurbine(1).aeroLoadsName = cfg.aeroLoadsName;
-windTurbine(1).turbineName   = fullfile('mostData', 'windTurbine', 'turbine_properties', 'Properties_IEA15MW.mat');
-windTurbine(1).bladeDataName = fullfile('mostData', 'windTurbine', 'turbine_properties', 'Bladedata_IEA15MW.mat');
-windTurbine(1).controlName   = fullfile('mostData', 'windTurbine', 'control', 'Control_IEA15MW.mat');
+windTurbine(1).turbineName   = fullfile(cfg.mostDataDir, 'windTurbine', 'turbine_properties', 'Properties_IEA15MW.mat');
+windTurbine(1).bladeDataName = fullfile(cfg.mostDataDir, 'windTurbine', 'turbine_properties', 'Bladedata_IEA15MW.mat');
+windTurbine(1).controlName   = fullfile(cfg.mostDataDir, 'windTurbine', 'control', 'Control_IEA15MW.mat');
 windTurbine(1).offset_plane  = [0 0];
 windTurbine(1).YawControlFlag = 0;
 
