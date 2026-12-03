@@ -9,3 +9,5 @@ Thumbs.db
 # Local sync bookkeeping (not project content)
 *.muse-github-snapshot-sync.json
 *.muse-github-snapshot-sync.json.tmp-*
+__pycache__/
+*.pyc
