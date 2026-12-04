@@ -323,4 +323,15 @@ V2.5 时点（2026-11-09）总体约 30%，当时处于阶段 3 入口。
   - **20 结构上限**：确认 16 体 AQWA 仅计算一阶绕射/辐射力（未开启二阶 QTF），20 结构上限是 AQWA `HYDI` 相互作用组的硬上限（50 结构仅限无水动力耦合情形）；
   - **参考坐标系**：重申体重心 `body(i).cg` 与截面铰坐标 `constraint(i).location`（交界切面形心）分工与离散模块-梁（DMB）水弹性文献体系一致；
   - **后续执行**：因研究需要提取 15 截面相对转角（`flexAngle1..15_out`），阶段 4 Phase B 保留 `SModel_16body_s4.slx` 柔性铰主跑；已实测工作机具备 **14 物理核 + Parallel Computing Toolbox 授权**，据此新增 `run_s4_baseline0_parallel.m`（`parpool('Processes')` + `parfeval` 优先调度 400 s `LC5` + 独立沙盒 + 0.2 s `accelerator` 自动探针回退 + 复用 `Gimbal_LC2` + 自动导出 `s4_flex_angles_summary.csv/.txt`），并同步更新 `wecSimInputFile_16body_s4.m` 支持 `simuMode`/`h5File`/`mostDataDir`，待工作机开跑 Phase B 全套 10 工况。
+
+## 2026-12-04：阶段 4 Phase B 并行脚本重构（独立 `matlab -batch` 多进程 + 默认 `normal`）
+
+- **实机排错与定位（Windows 工作机运行 `run_s4_baseline0_parallel(4)` 回传截图）**：
+  1. **PCT 不可用**：工作机仅 `license('test', 'Distrib_Computing_Toolbox')` 返回 1，实际未安装/无法签出 `Parallel Computing Toolbox`，`gcp('nocreate')` 在第 129 行直接报错（`gcp 需要 Parallel Computing Toolbox`）；
+  2. **`SrcWorkspace` 冲突**：在局部函数或 `parfeval` 回调内通过 `evalin('base', 'clearvars; wecSim;')` 调起 `wecSim.m`（第 42 行 `sim(..., 'SrcWorkspace', 'parent')`）时，`body` 在 `base` 工作区而 `sim` 寻址到函数工作区，触发 `'body' 不在模型的源工作区中` 警告并导致 Accelerator 探针报错；
+  3. **中文路径下 Accelerator 探针卡死**：`E:\S\科研\毕设\model\16\wecsim\` 含非 ASCII 路径，Simulink Accelerator C-MEX 编译在沙盒内易长时间卡死且探针无心跳输出；同时 GUI MATLAB 直接子进程继承控制台句柄亦有阻塞风险。
+- **脚本重构（`04-pontoon-sectional-loads/run_s4_baseline0_parallel.m`，同步更新 `FILES.md` / `AGENTS.md`）**：
+  1. **去 PCT 化多进程并行**：取消 `gcp`/`parpool`/`parfeval`，改用 `cmd.exe /c run_worker.cmd` 拉起独立 `matlab.exe -wait -noFigureWindows -logfile worker_cli.log -batch "s4_worker_entry" < nul > worker_stdout.log 2>&1` 子进程池；在沙盒生成的顶层脚本 `s4_worker_entry.m` 内直接以 `base` 工作区运行 `wecSim;`，彻底规避 `SrcWorkspace` 冲突并继承过滤沙盒后的搜索路径；
+  2. **默认 `normal` + 实时心跳 + 强杀清理**：`tryAccel` 默认改为 `false`（规避中文路径 C-MEX 编译卡死；基于 `Gimbal_LC2` 实测 `120 s ≈ 10 min`，4 核 `normal` 并行预计 ~35–40 分钟完成 Phase B 剩余 9 工况，纯英文路径仍可显式传 `true` 开启 120 s 探针）；增加每 15 s 实时心跳日志摘要、清理沙盒前先 `rmpath` 消除 `temp/` 警告，并用 `containers.Map` + `taskkill /T /F /PID` 保证 `Ctrl+C` 完整终止进程树。
+- **当前状态**：`run_s4_baseline0_parallel.m` 与文档已同步入仓，待 Windows 工作机按更新后脚本重新执行 `run_s4_baseline0_parallel(4)` 收齐 Phase B 全部 10 工况结果与 15 截面转角汇总。
 - **技术路线验证体系完善（2026-12-03 续）**：参照罗扬好、李良（2026）《计及水弹性变形的超大型风浪联合系统时域耦合分析》（*海洋工程*, 44(2): 1–15, DOI: `10.16483/j.issn.1005-9865.2026.02.001`），更新 `00-route/technical-route-v2.5.md`（同步 `FILES.md`）：① 对齐 W7 关门与阶段 4 `Gimbal Joint` 主跑实情；② 在 §6.4 扩充三臂空间分布包络（内力/应力/相对转角）、`Fixed` vs `hingeZeta=0` vs `1%` 阻尼消融及 PSD 频带贡献分解；③ 新增 §7.6 阶段 5 五维验证体系（L1–L3 三级等效基准映射替代 VLFS 平板基准、功率—减载双目标参数扫描、时域反相耗能核查、PSD 波浪能量占比降幅、极端顺桨生存与 `I-4`/`I-2` 防过载校核）。
