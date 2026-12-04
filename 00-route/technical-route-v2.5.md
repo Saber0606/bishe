@@ -47,8 +47,8 @@
 | 2 二体切分实验 | ✅ 已完成（实验性） | 一级合成偏差 ≤0.6%，AH1 块齐全 | `02-two-body-segmentation/`（注：实验性阶段，已由 16 体接棒） |
 | 3 W1–W6（16 体） | ✅ 已关门（2026-11-16） | **GATE-A**（corr+ 全谱中位 0.104%）；**GATE-B**（.h5 合成 max 0.386%/0.187°） | `03-multibody-16body/` 下 `design-basis-w1-w2/`、`w3-dat-assembly/`、`w4-aqwa-run/`、`gate-a-verification/`、`w6-bemio/`、`gate-b-verification/`、Release `16-output` |
 | 3 W7（16 体直连全系统） | ✅ **已关门（2026-11-27；2026-12-03 补盖校核通过）** | `quadDragK1` 通过全系统 GATE 1B 总验收（自由衰减对表 11 偏差 `-0.54%~+3.82%`、`10.59 m/s` 规则波三臂统计）；`Body 2/3/6` 切口补盖单体静水校核确认无需改网格 | `03-multibody-16body/w7-wecsim-assembly/`、`03-multibody-16body/hydrostatic-cap-check/` |
-| 4 截面校核（并入 `Baseline 0`） | 🔄 **当前所在环节（Phase B 并行批处理）** | `LC2` `Fixed` vs `Gimbal Joint` 实跑对比通过（`VM37.6` 差 `0.80%`、最大转角 `0.0663°`）；保留 15 处柔性铰提取内力、应力与三轴相对转角，已配备 14 核并行批处理脚本 | `04-pontoon-sectional-loads/`（`SModel_16body_s4.slx`、`run_s4_baseline0_parallel.m`、详见 §六） |
-| 5 核心章（柱内惯性式 WEC） | ⬜ 未开始（**核心章**） | 3 外柱干舱加装 `nonHydro` 惯性振子（压载质量划转，免重跑 AQWA）+ 因果阻抗控制 + 四档剥离与三维互馈增益 + §7.6 多维验证体系 | 详见本路线 §七 |
+| 4 截面校核（并入 `Baseline 0`） | ✅ **已关门（2026-12-04）** | `LC2` `Fixed` vs `Gimbal` 实跑对比通过（`VM37.6` 差 `0.80%`）后，Phase B `Baseline 0` 全部 **10/10 工况**收官（`C16max=0.0`、`M_y=k_y\theta_y` 差 `0.0009%`），最恶劣 `B0_LC5_rated_JS` 控制截面 `300° I-0` `VM37.6 = 134.32 MPa`（`SFy = 2.64`）、`VM30.0 = 167.81 MPa`（`SFy = 2.12`），全部通过 S355 校核 | `04-pontoon-sectional-loads/`（`s4-baseline0-verification-record.md`、`output/s4_sectional_loads_summary.json`、`s4_flex_angles_summary.csv`） |
+| 5 核心章（柱内惯性式 WEC） | 🔄 **当前所在环节（核心章）** | 3 外柱干舱加装 `nonHydro` 惯性振子（压载质量划转，免重跑 AQWA）+ 因果阻抗控制 + 四档剥离与三维互馈增益 + §7.6 多维验证体系 | 详见本路线 §七 |
 
 ---
 

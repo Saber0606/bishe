@@ -11,7 +11,7 @@
 
 AQWA 整体纯浮体 → 多体切分 → BEMIO → WEC-Sim 约束建模 → 横撑截面内力 → 外柱 WEC 阻抗控制与风浪互馈增益（阶段 5，核心章）
 
-详细执行路线见 [`00-route/technical-route-v2.5.md`](00-route/technical-route-v2.5.md)（现已升级为技术路线 V2.6，2026-11-25）。
+详细执行路线见 [`00-route/technical-route-v2.5.md`](00-route/technical-route-v2.5.md)（现行版本 V2.7）。
 
 ## 仓库结构
 
@@ -48,21 +48,26 @@ AQWA 整体纯浮体 → 多体切分 → BEMIO → WEC-Sim 约束建模 → 横
 │   ├── w4-aqwa-run/                     # 更正 W4 求解与产物核查记录 + LIS 核查脚本 + output/（.MES；.AH1 待网页上传、.LIS 在 Release）
 │   ├── gate-a-verification/             # 更正 W5/GATE-A 关门证据：三笔账 + corr+ 全谱合成（0.104%）+ LIS 印刷版交叉核查
 │   ├── w6-bemio/                        # 更正 W6 BEMIO 脚本（已运行）+ output/（产出说明 + 日志；大产出在 Release 16-output）
-│   └── gate-b-verification/             # 更正 W6/GATE-B 复核记录 + 脚本 + 结果（2026-11-16 通过）
+│   ├── gate-b-verification/             # 更正 W6/GATE-B 复核记录 + 脚本 + 结果（2026-11-16 通过）
+│   ├── hydrostatic-cap-check/           # 补齐切口封盖单体静水刚度校核（2026-12-03 通过）
+│   └── w7-wecsim-assembly/              # 更正 W7 装配与全系统 GATE 1B 总验收（2026-11-27 关门，锁定 quadDragK1）
+├── 04-pontoon-sectional-loads/          # 阶段 4（已关门）：外柱分拆系泊 + 三轴柔性铰建模/批处理脚本、LC2 对比记录与 Baseline 0 10 工况关门记录（output/）
 └── references/                          # 参考文献与规范原件：NREL 两份报告 PDF + 学校撰写规范 .doc + SOURCES.md 索引
 ```
 
 2026-11-13 之前的旧路径与新路径的对照表见 `FILES.md` 的「结构整理」一节。
 
-## 当前进度（截至 2026-11-27）
+## 当前进度（截至 2026-12-04）
 
 - 阶段 0：已完成
 - 阶段 1A：已通过（GATE 1A）
 - 阶段 2：一级验收已通过（2026-11-09，合成偏差 ≤0.6%，多数 ≤0.002%）；多体 `.AH1` 已用 AHD1 补跑并通过 BEMIO 数据块核对
-- 阶段 3：**16 体主线已全部关门（2026-11-27）**
+- 阶段 3：**16 体主线已全部关门（2026-11-27；2026-12-03 补过切口补盖单体静水校核）**
   - 19 体口径（W1–W6、GATE-A/GATE-B）保留为历史执行证据（见 `03-multibody-19body/`）；
-  - **16 体现行主线（W1–W7）全部完成**：W1–W6（AQWA + BEMIO，GATE-A 0.104% / GATE-B ≤0.386%）已关门；**W7 / GATE 1B**（16 体 + `MOST` IEA 15 MW + `MooringNLStatic`）已于 2026-11-27 完成 `quadDragK1` 全套自由衰减（表 11 频率偏差：垂荡 `+0.10%`、纵摇 `-0.54%`、纵荡 `+3.82%`、艏摇 `+1.50%`；`liveDragErr ≤ 1.99e-16`）与规则波基准验收，正式关门并锁定 `quadDragK1`（见 `03-multibody-16body/w7-wecsim-assembly/w7-gate1b-verification-record-16body.md`）。
-- **下一步（阶段 4 + 阶段 5）**：拍板三轴 `Gimbal` 柔性铰结构阻尼并实施阶段 4 前置改造（3 线系泊分拆精准挂回外柱 `Body 6/11/16` + 15 界面换装三轴柔性铰 `dt ≤ 0.001 s` + `k×1000` 回归），在状态 A `Baseline 0` 提取 15 截面内力与应力校核，随后进入阶段 5 外柱干舱内置惯性式 WEC 阻抗控制与三维互馈增益研究（见 `00-route/technical-route-v2.5.md` V2.7）。
+  - **16 体现行主线（W1–W7）全部完成**：W1–W6（AQWA + BEMIO，GATE-A 0.104% / GATE-B ≤0.386%）已关门；**W7 / GATE 1B**（16 体 + `MOST` IEA 15 MW + `MooringNLStatic`）已于 2026-11-27 完成 `quadDragK1` 全套自由衰减与规则波基准验收并锁定 `quadDragK1`；2026-12-03 完成 `Body 2/3/6` 补盖单体静水刚度复核（外柱 `K44/K55` 差 `-0.14%/-0.19%`），确认无需逐体替换。
+- 阶段 4：**`Baseline 0` 已全部关门（2026-12-04）**
+  - 完成外柱分拆系泊（`Body 6/11/16`）+ 15 道三轴 `Gimbal Joint`（`1.0%` 阻尼标定至 `6.28 rad/s`, `dt = 0.0005 s`）建模、`LC2` 刚接 vs 柔性铰对比（控制截面 `VM37.6` 差 `0.80%`、最大转角 `0.0663°`），并完成 Phase B 全部 **10/10 工况**（6 主工况 + 4 敏感性，`B0_S_hingeZeta0` 以 `dt = 0.0002 s` 补跑闭合且 $M_y=k_y\theta_y$ 最大误差 `0.0009%`）。最恶劣主工况 `B0_LC5_rated_JS` 控制截面 `300° I-0` `VM37.6 = 134.32 MPa`（`SFy = 2.64`）、`VM30.0 = 167.81 MPa`（`SFy = 2.12`），全 10 工况均通过 S355 校核（详见 `04-pontoon-sectional-loads/s4-baseline0-verification-record.md`）。
+- **下一步（阶段 5，核心章）**：在状态 A `Baseline 0` 基线上开展外柱干舱内置惯性式 WEC（`nonHydro=1`）阻抗控制与四档剥离三维互馈增益研究（详见 `00-route/technical-route-v2.5.md` §七）。
 
 全程进度与待办见 [`PROGRESS.md`](PROGRESS.md)。
 
