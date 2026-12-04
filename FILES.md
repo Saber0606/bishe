@@ -1,6 +1,6 @@
 # 文件清单
 
-仓库按阶段编号组织（结构图见 `README.md` 的「仓库结构」一节）。本表按当前路径登记仓库文件树内的全部 148 个条目（含 3 个待网页上传的 16 体二进制文件；对应实际 165 个受跟踪文件，含同组 `.docx/.pdf` 及补盖 `.dat/.AH1` 合并登记行），另有 3 组大文件以 Release 附件存放（见文末）。
+仓库按阶段编号组织（结构图见 `README.md` 的「仓库结构」一节）。本表按当前路径登记仓库文件树内的全部 153 个条目（含 3 个待网页上传的 16 体二进制文件；对应实际 170 个受跟踪文件，含同组 `.docx/.pdf` 及补盖 `.dat/.AH1` 合并登记行），另有 3 组大文件以 Release 附件存放（见文末）。
 
 入仓通道说明（2026-11-13 起，Saber 定：毕设相关文件一律入仓）：文本文件走连接器快照推送；二进制文件 ≤25 MB 走 GitHub 网页上传；超过 25 MB 的走 Release 附件。原先因文本通道限制未入仓的二进制文件已于 2026-11-13 全部补齐。
 
@@ -166,11 +166,16 @@
 | `04-pontoon-sectional-loads/output/s4_hinge_vs_fixed_cmp_report.txt` | **阶段 4 刚接 vs 柔性铰 `LC2` 实跑对比报告原件（2026-12-02 工作机实跑产出，37 行）**：含旧版 `V1 vs V4` `1.001 Hz` 诊断及 `[80, 120] s` 全指标对比表 |
 | `04-pontoon-sectional-loads/s4-hinge-vs-fixed-cmp-record.md` | **阶段 4 刚接 vs 三轴柔性铰实跑对比与参考坐标/策略记录（2026-12-03 新增）**：汇总 `LC2` 实跑结果（最大转角 `0.0663°`、控制截面 `300° I-0` 应力差 `0.80%`、全平台 `T ≤ 3.14%` / `Mz ≤ 3.60%`）、体心 vs 接触面坐标系 DMB 文献依据及后续保留柔性铰提取相对转角策略 |
 | `04-pontoon-sectional-loads/postprocess_s4_sectional_loads.m` | **阶段 4 截面内力与 Von Mises 应力后处理脚本（2026-11-30 新增；2026-12-01 修订）**：按路线 V2.7 §6.2–§6.3 提取 15 截面 `[N, Vy, Vz, T, My, Mz]` 稳态统计（规则波跳过前 `0.65*tEnd` 瞬态），计算 `t_eq=37.6 mm` 与下界 `t=30.0 mm` 时程 Von Mises 应力与 S355 安全系数，定位控制截面并导出 TXT/CSV/JSON 汇总 |
-| `04-pontoon-sectional-loads/s4-baseline0-verification-record.md` | **阶段 4 `Baseline 0` 截面载荷与 S355 强度校核关门记录（2026-12-04 新增）**：汇总 Phase B 全部 10/10 工况（6 主工况 `B0_LC0`–`B0_LC5` + 4 敏感性 `noEndcap/S3/Z/hingeZeta0`）控制截面内力/应力/转角、`B0_LC5_rated_JS` 三臂 15 截面空间分布、`B0_S_hingeZeta0` 零阻尼补跑与 $M_y=k_y\theta_y$ `0.0009%` 自洽核查及阶段 5 基线交接 |
+| `04-pontoon-sectional-loads/postprocess_s4_psd.m` | **阶段 4 频域 PSD 与频带能量占比分解脚本（2026-12-04 新增，零工具箱依赖）**：基于纯基础 MATLAB Hann 窗 Welch FFT，读取 `s4_results/*.mat`（`B0_LC5_rated_JS`、`B0_LC2_rated_reg`、`B0_S_hingeZeta0`），定量分解平台固有频率（`0.01–0.065 Hz`）、波浪主频（`0.065–0.30 Hz`）与一阶弯曲模态（`0.70–1.50 Hz`）能量占比，导出 `s4_psd_summary.txt/.json` 与 2 张频谱图 |
+| `04-pontoon-sectional-loads/s4-baseline0-verification-record.md` | **阶段 4 `Baseline 0` 截面载荷与 S355 强度校核关门记录（2026-12-04 新增并升级三级验证与 PSD 实测）**：汇总三级递进核验、Phase B 全部 10/10 工况控制截面内力/应力/转角、`B0_LC5_rated_JS` 三臂 15 截面空间分布、刚柔与铰阻尼三档消融、4 组敏感性、PSD 频带能量分解（`LC2` `1 Hz` 峰 `96.2% → 0.0%`；`LC5` 固有带 `79.4%` / 波浪带 `20.6%`）及阶段 5 基线交接 |
 | `04-pontoon-sectional-loads/output/s4_sectional_loads_summary.json` | **阶段 4 `Baseline 0` 截面内力与应力汇总原件（2026-12-04 归档，396,740 B，SHA-256 `ab78edf9…`）**：后处理脚本导出的全部 10 个 `B0_*` 工况 15 截面内力统计、Von Mises 应力及 S355 安全系数（含 5 条早期 `omegaRef=221` Phase A 缓存记录 `V0..V4`，分析时仅取 `B0_*`） |
 | `04-pontoon-sectional-loads/output/s4_flex_angles_summary.csv` | **阶段 4 `Baseline 0` 15 截面三轴相对转角汇总原件（2026-12-04 归档，32,514 B，SHA-256 `f314e507…`）**：各工况稳态窗内 15 道 `Gimbal Joint` 三轴转角均值/绝对峰值/RMS（deg） |
 | `04-pontoon-sectional-loads/output/s4_parallel_run_log.txt` | **阶段 4 Phase B 4 核主批运行日志原件（2026-12-04 归档，1,565 B，SHA-256 `67c2931b…`）**：记录主批 9 待跑工况中 8 项完赛（壁钟 `67.1 min`、`C16max=0.0`）及 `B0_S_hingeZeta0 @ dt=0.0005 s` 在 `t=100.94575 s` 步长发散报错 |
 | `04-pontoon-sectional-loads/output/s4_parallel_run_log_rerun_zeta0.txt` | **阶段 4 `B0_S_hingeZeta0` 单核补跑日志原件（2026-12-04 归档，247 B，SHA-256 `0d176611…`）**：`dt=0.0002 s` 单核补跑 `25.8 min`（`1519.8 s`）零报错完赛、`C16max=0.0`、`maxAng=0.1073 deg` |
+| `04-pontoon-sectional-loads/output/s4_psd_summary.txt` | **阶段 4 频域 PSD 能量分解汇总表原件（2026-12-04 归档，1,783 B，SHA-256 `0db32339…`）**：`postprocess_s4_psd.m` 实测输出的 3 工况 4 通道五频带能量占比与主峰频率汇总 |
+| `04-pontoon-sectional-loads/output/s4_psd_summary.json` | **阶段 4 频域 PSD 能量分解结构化数据原件（2026-12-04 归档，4,927 B，SHA-256 `e86b2d46…`）**：同上频带占比、总波动方差与主峰频率机器可读版 |
+| `04-pontoon-sectional-loads/output/fig_s4_psd_lc5.png` | **阶段 4 `B0_LC5_rated_JS` 频域 PSD 实测图（2026-12-04 归档，54,934 B，SHA-256 `cfc24332…`）**：展示控制截面 `300° I-0`（低频固有带 `79.4%` / 波浪带 `20.6%` / `1 Hz` `0.0%`）与塔基弯矩（`69.7%` / `30.3%` / `0.0%`）PSD 分布 |
+| `04-pontoon-sectional-loads/output/fig_s4_psd_zeta_ablation.png` | **阶段 4 `LC2` 阻尼消融 PSD 实测图（2026-12-04 归档，88,783 B，SHA-256 `f0f67ac3…`）**：实证 `0–0.35 Hz` 频段 `ζ=0%` 与 `ζ=1%` 重合、`1.00 Hz` 振铃峰压降 5 个数量级（`96.2% → 0.0%`） |
 
 ## references（参考文献与规范原件）
 

@@ -31,7 +31,7 @@
 | 1（1A） | AQWA 整体纯浮体建模与验证（GATE 1A） | 已通过 |
 | 2 | 180° 浮筒二体切分，一级验收 | 已通过一级 |
 | 3 | 多体链路：AQWA 多体 → BEMIO → WEC-Sim（W1–W7，GATE-A/B + 全系统总验收） | **已全部关门（2026-11-27；2026-12-03 补过切口补盖单体静水校核）**：16 体 W1–W6（GATE-A/B）与 **W7 / GATE 1B 全系统总验收**均已通过，正式锁定 `quadDragK1`（1.0 版）为主版；2026-12-03 按导师要求对 `Body 2/3/6` 补齐水下切口端盖单算复核静水刚度（外柱 `K44/K55` 差 `-0.14%/-0.19%`、全浸段残差占整平台万分之一），确认无需逐体替换，见 `03-multibody-16body/hydrostatic-cap-check/hydrostatic-cap-check-record.md` |
-| 4 | 下浮筒截面内力提取与校核（`Baseline 0`） | **已全部关门（2026-12-04）**：Phase A 数值验证与 `LC2` 刚接 vs 柔性铰实跑对比（控制截面 `VM37.6` 差 `0.80%`）通过后，Phase B `Baseline 0` 全部 **10/10 工况**（6 主工况 `B0_LC0`–`B0_LC5` + 4 敏感性 `noEndcap/S3/Z/hingeZeta0`）均已收官（`C16max = 0.0`、`B0_S_hingeZeta0` 以 `dt=0.0002 s` 补跑过门且全 15 截面 $M_y=k_y\theta_y$ 最大误差 `0.0009%`）。最恶劣主工况 `B0_LC5_rated_JS` 控制截面 `300° I-0` `VM37.6 = 134.32 MPa`（`SFy = 2.64`）、`VM30.0 = 167.81 MPa`（`SFy = 2.12`），全 10 工况均通过 S355 校核（`[σ] = 236.67 MPa`），详见 `04-pontoon-sectional-loads/s4-baseline0-verification-record.md` |
+| 4 | 下浮筒截面内力提取与校核（`Baseline 0`） | **已全部关门（2026-12-04）**：Phase A 数值验证与 `LC2` 刚接 vs 柔性铰实跑对比（控制截面 `VM37.6` 差 `0.80%`）通过后，Phase B `Baseline 0` 全部 **10/10 工况**（6 主工况 `B0_LC0`–`B0_LC5` + 4 敏感性 `noEndcap/S3/Z/hingeZeta0`）与频域 PSD 能量分解均已收官（`C16max = 0.0`、`B0_S_hingeZeta0` 以 `dt=0.0002 s` 补跑过门且全 15 截面 $M_y=k_y\theta_y$ 最大误差 `0.0009%`；`LC2` `1.00 Hz` 振铃峰压降 `96.2% → 0.0%`，`LC5` 控制截面低频固有带 `79.4%` / 波浪带 `20.6%`）。最恶劣主工况 `B0_LC5_rated_JS` 控制截面 `300° I-0` `VM37.6 = 134.32 MPa`（`SFy = 2.64`）、`VM30.0 = 167.81 MPa`（`SFy = 2.12`），全 10 工况均通过 S355 校核（`[σ] = 236.67 MPa`），详见 `04-pontoon-sectional-loads/s4-baseline0-verification-record.md` |
 | 5 | 外柱干舱内置惯性式 WEC 阻抗控制与互馈增益（**正式题目的核心章**） | 未开始（V2.7 定型为 `nonHydro=1` 压载切分内置振子，免重跑 AQWA） |
 
 ## 2. 当前进度快照（每条附证据出处）
@@ -95,7 +95,7 @@
 │   ├── gate-b-verification/         # 更正 W6/GATE-B 关门证据（2026-11-16）：复核记录 + 脚本 + 结果 JSON + 合成 NPZ（待网页上传）
 │   ├── hydrostatic-cap-check/       # 补齐切口封盖单体静水刚度校核（2026-12-03）：生成/比对脚本 + 16 体补盖 .dat + Body 2/3/6 实跑 .AH1 + 校核记录
 │   └── w7-wecsim-assembly/          # 更正 W7 装配与全系统验收（2026-11-27 关门）：阻尼定案（quadDragK1）、W7 装配脚本与 GATE 1B 总验收记录
-├── 04-pontoon-sectional-loads/      # 阶段 4（已关门）：外柱分拆系泊 + 三轴柔性铰建模/批处理/后处理脚本、刚接 vs 柔性铰对比记录、Baseline 0 10 工况关门记录（s4-baseline0-verification-record.md）及原始汇总/转角/日志（output/）
+├── 04-pontoon-sectional-loads/      # 阶段 4（已关门）：外柱分拆系泊 + 三轴柔性铰建模/批处理/后处理（含 PSD）脚本、刚接 vs 柔性铰对比记录、Baseline 0 10 工况与 PSD 关门记录（s4-baseline0-verification-record.md）及原始汇总/转角/日志/PSD 谱图（output/）
 └── references/                      # 参考文献与规范原件：NREL 两份报告 PDF、学校撰写规范 .doc、SOURCES.md 索引
 ```
 
@@ -115,7 +115,7 @@
 4. **16 体更正链（当前第一顺位）**：W3 已关闭、W4 已完成（实跑定版为 Argon 修复版：v2/v3 两版死于 Deck 8 读入 EOF，修复版 2026-11-16 实跑成功、MES/LIS 核查通过，见 `03-multibody-16body/w4-aqwa-run/`）→ **W5/GATE-A 已关门（2026-11-16）**（AH1 三笔账 + corr+ 全谱合成 0.104%，见 `03-multibody-16body/gate-a-verification/`）→ **W6/GATE-B 已关门（2026-11-16）**（合成 0.386%/0.187°、低频带不复现，见 `03-multibody-16body/gate-b-verification/`）→ W7/GATE-C（阻尼口径已定案 2026-11-21，装配待启动）。另有 `.AH1` 与两个 `.npz` 网页上传、`.LIS` Release 上传三项存放动作待执行（校验值已登记 `FILES.md`）。**按本节原定规则，16 体 GATE-B 已通过，16 体方案自此取代 19 体成为阶段 3 执行口径；19 体全部记录保留为历史证据，不删除、不回改。**
 5. **拍板表 5 粘性阻尼拆分口径（W7 前置决策）**：论文表 5 是整体口径，拆到 **16 体**的方式须先定并记录（计划书建议按各体迎流投影面积与运动方向拆分、总量守恒，拆后整体等效须与表 5 对上）。此项由 Saber 拍板，不要自行选定后直接执行。依据：计划书 W7、决策点清单。**三选项已于 2026-11-15 整理备案入仓**（`03-multibody-19body/w7-wecsim-assembly/w7-damping-split-options-pending.md`：A 面积拆分 / B 整体等效 / C Morison 标定，含逐体定量表——逐体份额为 19 体口径，采用时须按 16 体重算），Saber 决定暂缓拍板；拍板时点顺延至 16 体 GATE-B 通过后。**2026-11-17 补充**：导师新增「置零」建议（选项 D），决策支持附件已入仓 `03-multibody-16body/w7-wecsim-assembly/`（含前提核查、共振阻尼比量级实算、选项 A 的 16 体逐体份额）；现为 D/A/B/C 四选项待 Saber 拍板，仍不得自行选定。**2026-11-21 定案（本项关闭）**：Saber 采纳助理推荐方案——主版 S1 = Cd 加权面积分配（水平 Cd 先验 DNV-RP-C205 立柱 1.2 / 浮筒段 2.0；垂向面积分配 × 径向标定权重，β*=16.77，使装配纵摇涌现二次阻尼对齐表 5），置零（选项 D）降为 GATE-C 对照版；方案与逐体表入仓 `03-multibody-16body/w7-wecsim-assembly/w7-damping-scheme-16body.md`、`cd-weighted-damping-16body.py/.json`。W7 入口条件自此全部满足。
 6. ~~**W7：WEC-Sim 刚接装配与直连全系统总验收（16 体链路，V2.7 口径）**~~ **已关门（2026-11-27）**：`SModel_16body.slx`（16 体 + `MOST` 风机 + `MooringNLStatic`）已完成 `quadDragK1` 全套自由衰减与规则波总验收（`w7-gate1b-verification-record-16body.md`），正式锁定 `quadDragK1` 为阶段 4/5 主版。
-7. ~~**阶段 4：下浮筒截面内力提取与 `Baseline 0` 校核**~~ **已正式关门（2026-12-04）**：Phase B 全部 10/10 工况闭合且全部通过 S355 强度校核（主工况最恶劣 `B0_LC5_rated_JS` 控制截面 `300° I-0` `VM37.6 = 134.32 MPa` / `SFy = 2.64`、`VM30.0 = 167.81 MPa` / `SFy = 2.12`，`B0_S_hingeZeta0` 补跑证实 1% 结构阻尼均值/RMS 扰动 `< 1%` 且消除高频振铃），详见 `04-pontoon-sectional-loads/s4-baseline0-verification-record.md`。**当前第一顺位转入阶段 5**：外柱干舱内置 `nonHydro=1` 惯性式 WEC/馈能 TMD 阻抗控制与四档剥离三维互馈增益对比（详见 `00-route/technical-route-v2.5.md` §七）。
+7. ~~**阶段 4：下浮筒截面内力提取与 `Baseline 0` 校核**~~ **已正式关门（2026-12-04）**：Phase B 全部 10/10 工况闭合且全部通过 S355 强度校核（主工况最恶劣 `B0_LC5_rated_JS` 控制截面 `300° I-0` `VM37.6 = 134.32 MPa` / `SFy = 2.64`、`VM30.0 = 167.81 MPa` / `SFy = 2.12`，`B0_S_hingeZeta0` 补跑与 `postprocess_s4_psd.m` 频谱分解实证 1% 结构阻尼均值/RMS 扰动 `< 1%` 且消除 `1.00 Hz` 非物理振铃），详见 `04-pontoon-sectional-loads/s4-baseline0-verification-record.md`。**当前第一顺位转入阶段 5**：外柱干舱内置 `nonHydro=1` 惯性式 WEC/馈能 TMD 阻抗控制与四档剥离三维互馈增益对比（详见 `00-route/technical-route-v2.5.md` §七）。
 8. 远期备忘（非当前阻塞项）：频段仍为 0.02–2.10 rad/s，网格可用上限约 2.158 rad/s，扩频到 3.00 前须先细化网格；“相互作用结构上限 20/组”已于 2026-11-16 查到手册出处（见第 5 节第 1 条），仅剩 2022 R1 版本原文待 Saber 在本地帮助文档中对齐引用。
 
 ## 5. 口径红线（引用数字前逐条核对）

@@ -66,7 +66,7 @@ AQWA 整体纯浮体 → 多体切分 → BEMIO → WEC-Sim 约束建模 → 横
   - 19 体口径（W1–W6、GATE-A/GATE-B）保留为历史执行证据（见 `03-multibody-19body/`）；
   - **16 体现行主线（W1–W7）全部完成**：W1–W6（AQWA + BEMIO，GATE-A 0.104% / GATE-B ≤0.386%）已关门；**W7 / GATE 1B**（16 体 + `MOST` IEA 15 MW + `MooringNLStatic`）已于 2026-11-27 完成 `quadDragK1` 全套自由衰减与规则波基准验收并锁定 `quadDragK1`；2026-12-03 完成 `Body 2/3/6` 补盖单体静水刚度复核（外柱 `K44/K55` 差 `-0.14%/-0.19%`），确认无需逐体替换。
 - 阶段 4：**`Baseline 0` 已全部关门（2026-12-04）**
-  - 完成外柱分拆系泊（`Body 6/11/16`）+ 15 道三轴 `Gimbal Joint`（`1.0%` 阻尼标定至 `6.28 rad/s`, `dt = 0.0005 s`）建模、`LC2` 刚接 vs 柔性铰对比（控制截面 `VM37.6` 差 `0.80%`、最大转角 `0.0663°`），并完成 Phase B 全部 **10/10 工况**（6 主工况 + 4 敏感性，`B0_S_hingeZeta0` 以 `dt = 0.0002 s` 补跑闭合且 $M_y=k_y\theta_y$ 最大误差 `0.0009%`）。最恶劣主工况 `B0_LC5_rated_JS` 控制截面 `300° I-0` `VM37.6 = 134.32 MPa`（`SFy = 2.64`）、`VM30.0 = 167.81 MPa`（`SFy = 2.12`），全 10 工况均通过 S355 校核（详见 `04-pontoon-sectional-loads/s4-baseline0-verification-record.md`）。
+  - 完成外柱分拆系泊（`Body 6/11/16`）+ 15 道三轴 `Gimbal Joint`（`1.0%` 阻尼标定至 `6.28 rad/s`, `dt = 0.0005 s`）建模、`LC2` 刚接 vs 柔性铰对比（控制截面 `VM37.6` 差 `0.80%`、最大转角 `0.0663°`），并完成 Phase B 全部 **10/10 工况**（6 主工况 + 4 敏感性，`B0_S_hingeZeta0` 以 `dt = 0.0002 s` 补跑闭合且 $M_y=k_y\theta_y$ 最大误差 `0.0009%`）与频域 PSD 能量分解（`LC2` `1.00 Hz` 峰压降 `96.2% → 0.0%`，`LC5` 固有带 `79.4%` / 波浪带 `20.6%`）。最恶劣主工况 `B0_LC5_rated_JS` 控制截面 `300° I-0` `VM37.6 = 134.32 MPa`（`SFy = 2.64`）、`VM30.0 = 167.81 MPa`（`SFy = 2.12`），全 10 工况均通过 S355 校核（详见 `04-pontoon-sectional-loads/s4-baseline0-verification-record.md`）。
 - **下一步（阶段 5，核心章）**：在状态 A `Baseline 0` 基线上开展外柱干舱内置惯性式 WEC（`nonHydro=1`）阻抗控制与四档剥离三维互馈增益研究（详见 `00-route/technical-route-v2.5.md` §七）。
 
 全程进度与待办见 [`PROGRESS.md`](PROGRESS.md)。

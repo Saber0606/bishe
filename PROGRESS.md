@@ -336,9 +336,12 @@
   1. **去 PCT 化多进程并行**：取消 `gcp`/`parpool`/`parfeval`，改用 `cmd.exe /c run_worker.cmd` 拉起独立 `matlab.exe -wait -noFigureWindows -logfile worker_cli.log -batch "s4_worker_entry" < nul > worker_stdout.log 2>&1` 子进程池；在沙盒生成的顶层脚本 `s4_worker_entry.m` 内直接以 `base` 工作区运行 `wecSim;`，彻底规避 `SrcWorkspace` 冲突并继承过滤沙盒后的搜索路径；
   2. **默认 `normal` + 实时心跳 + 强杀清理**：`tryAccel` 默认改为 `false`（规避中文路径 C-MEX 编译卡死；基于 `Gimbal_LC2` 实测 `120 s ≈ 10 min`，4 核 `normal` 并行预计 ~35–40 分钟完成 Phase B 剩余 9 工况，纯英文路径仍可显式传 `true` 开启 120 s 探针）；增加每 15 s 实时心跳日志摘要、清理沙盒前先 `rmpath` 消除 `temp/` 警告，并用 `containers.Map` + `taskkill /T /F /PID` 保证 `Ctrl+C` 完整终止进程树。
 - **当前状态**：`run_s4_baseline0_parallel.m` 与文档已同步入仓，待 Windows 工作机按更新后脚本重新执行 `run_s4_baseline0_parallel(4)` 收齐 Phase B 全部 10 工况结果与 15 截面转角汇总。
-- **技术路线验证体系完善（2026-12-03 续）**：参照罗扬好、李良（2026）《计及水弹性变形的超大型风浪联合系统时域耦合分析》（*海洋工程*, 44(2): 1–15, DOI: `10.16483/j.issn.1005-9865.2026.02.001`），更新 `00-route/technical-route-v2.5.md`（同步 `FILES.md`）：① 对齐 W7 关门与阶段 4 `Gimbal Joint` 主跑实情；② 在 §6.4 扩充三臂空间分布包络（内力/应力/相对转角）、`Fixed` vs `hingeZeta=0` vs `1%` 阻尼消融及 PSD 频带贡献分解；③ 新增 §7.6 阶段 5 五维验证体系（L1–L3 三级等效基准映射替代 VLFS 平板基准、功率—减载双目标参数扫描、时域反相耗能核查、PSD 波浪能量占比降幅、极端顺桨生存与 `I-4`/`I-2` 防过载校核）。
 
-## 2026-12-04（续）：阶段 4 Phase B `Baseline 0` 全部 10 工况收官与关门
+## 2026-12-03（续）：技术路线验证体系完善
+
+- **路线升级对齐与五维验证体系入仓**：参照罗扬好、李良（2026）《计及水弹性变形的超大型风浪联合系统时域耦合分析》（*海洋工程*, 44(2): 1–15, DOI: `10.16483/j.issn.1005-9865.2026.02.001`），更新 `00-route/technical-route-v2.5.md`（同步 `FILES.md`）：① 对齐 W7 关门与阶段 4 `Gimbal Joint` 主跑实情；② 在 §6.4 扩充三臂空间分布包络（内力/应力/相对转角）、`Fixed` vs `hingeZeta=0` vs `1%` 阻尼消融及 PSD 频带贡献分解；③ 新增 §7.6 阶段 5 五维验证体系（L1–L3 三级等效基准映射替代 VLFS 平板基准、功率—减载双目标参数扫描、时域反相耗能核查、PSD 波浪能量占比降幅、极端顺桨生存与 `I-4`/`I-2` 防过载校核）。
+
+## 2026-12-04（续）：阶段 4 Phase B `Baseline 0` 全部 10 工况收官、PSD 频谱验证与关门
 
 - **全批实跑闭合（10/10）**：工作机以重构后的无 PCT 多进程 `run_s4_baseline0_parallel(4)` 跑完主批 9 个待跑工况中的 8 个（壁钟 `67.1 min`，含 400 s `B0_LC5_rated_JS` 单工况 `3988.2 s`，`B0_LC2_rated_reg` 复用 `Gimbal_LC2.mat`）；`B0_S_hingeZeta0` 在 `dt = 0.0005 s` 推进至 `t = 100.94575 s` 时因无阻尼局部高频模态发散（`Constraint16.Px.v` 导数非有限值）中断，随后对该工况收紧步长至 `dt = 0.0002 s` 单核补跑（`run_s4_baseline0_parallel(1)`），耗时 `25.8 min`（`1519.8 s`）顺利完赛。
 - **质量核验全部通过**：全 10 工况 `Constraint16` 接地残差 `C16max = 0.0`；`B0_S_hingeZeta0` 全 15 截面 $M_y = k_y \theta_y$ 自洽最大相对误差仅 **`0.0009%`**（`300° I-1`）；全部 6 主工况稳态最大相对转角 `≤ 0.0699°`（严格小变形）。
@@ -354,4 +357,5 @@
   - `B0_S_K1_S3`：`+0.06%`（全 15 截面最大 `+0.44%` 于 `180° I-0`），径向标定权重不敏感；
   - `B0_S_K1_Z`：`-5.58%`（全 15 截面最大 `-20.63%` 于低应力 `180° I-0`），验证粘性阻尼对背浪/迎浪分配的中等影响；
   - `B0_S_hingeZeta0`：控制截面 `VM37.6 = 152.78 MPa`（`+20.14%`，`SFy = 2.32`；`30.0 mm` `190.86 MPa`，`SFy = 1.86`），全 15 截面最大 `+63.64%`（`180° I-2`），但均值（`My mean -0.08%`、`VM mean +0.04%`）与有效值（`VM rms +0.92%`）变化均 `< 1%`，`My std` 飙升 `+338.41%`——实证 `1%` 结构阻尼未削弱波频主载荷，而是消除了无阻尼非物理高频振铃并保障数值稳定。
-- **归档与状态**：新增关门记录 `04-pontoon-sectional-loads/s4-baseline0-verification-record.md` 及 4 个原始输出文件入 `04-pontoon-sectional-loads/output/`（`s4_sectional_loads_summary.json`、`s4_flex_angles_summary.csv`、`s4_parallel_run_log.txt`、`s4_parallel_run_log_rerun_zeta0.txt`），同步更新 `FILES.md`、`AGENTS.md`、`00-route/technical-route-v2.5.md` 与 `README.md`。**阶段 4（`Baseline 0`）正式关门，下一步全面转入阶段 5（外柱干舱内置惯性式 WEC 阻抗控制与风浪互馈增益）。**
+- **频域 PSD 能量分解闭环（补齐路线 V2.7 §6.4 末项）**：运行零工具箱依赖脚本 `postprocess_s4_psd.m` 实测：① `LC2` `ζ=0%` vs `ζ=1%` 在 `0–0.35 Hz` 几乎完全重合，而 `1.00 Hz` 弯曲模态峰由 `~10⁵ (MN·m)²/Hz`（占总波动能量 `96.2%`）压降 5 个数量级至 `0.0%`（波浪频带占比恢复为 `38.1%`）；② `B0_LC5_rated_JS` 控制截面 `300° I-0` `My` 低频固有带 `79.4%`、波浪带 `20.6%`、`1 Hz` `0.0%`（塔基弯矩 `69.7% / 30.3% / 0.0%`），直接印证阶段 5 柱内 WEC 对齐全系统纵摇固有频率（`0.036 Hz`）的调谐方向。
+- **归档与状态**：新增 `04-pontoon-sectional-loads/postprocess_s4_psd.m`、关门记录 `04-pontoon-sectional-loads/s4-baseline0-verification-record.md` 及 8 个原始输出文件入 `04-pontoon-sectional-loads/output/`（`s4_sectional_loads_summary.json`、`s4_flex_angles_summary.csv`、`s4_parallel_run_log.txt`、`s4_parallel_run_log_rerun_zeta0.txt`、`s4_psd_summary.txt`、`s4_psd_summary.json`、`fig_s4_psd_lc5.png`、`fig_s4_psd_zeta_ablation.png`），同步更新 `FILES.md`、`AGENTS.md`、`00-route/technical-route-v2.5.md` 与 `README.md`。**阶段 4（`Baseline 0`）正式关门，下一步全面转入阶段 5（外柱干舱内置惯性式 WEC 阻抗控制与风浪互馈增益）。**

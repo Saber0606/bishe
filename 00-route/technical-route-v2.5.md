@@ -47,7 +47,7 @@
 | 2 二体切分实验 | ✅ 已完成（实验性） | 一级合成偏差 ≤0.6%，AH1 块齐全 | `02-two-body-segmentation/`（注：实验性阶段，已由 16 体接棒） |
 | 3 W1–W6（16 体） | ✅ 已关门（2026-11-16） | **GATE-A**（corr+ 全谱中位 0.104%）；**GATE-B**（.h5 合成 max 0.386%/0.187°） | `03-multibody-16body/` 下 `design-basis-w1-w2/`、`w3-dat-assembly/`、`w4-aqwa-run/`、`gate-a-verification/`、`w6-bemio/`、`gate-b-verification/`、Release `16-output` |
 | 3 W7（16 体直连全系统） | ✅ **已关门（2026-11-27；2026-12-03 补盖校核通过）** | `quadDragK1` 通过全系统 GATE 1B 总验收（自由衰减对表 11 偏差 `-0.54%~+3.82%`、`10.59 m/s` 规则波三臂统计）；`Body 2/3/6` 切口补盖单体静水校核确认无需改网格 | `03-multibody-16body/w7-wecsim-assembly/`、`03-multibody-16body/hydrostatic-cap-check/` |
-| 4 截面校核（并入 `Baseline 0`） | ✅ **已关门（2026-12-04）** | `LC2` `Fixed` vs `Gimbal` 实跑对比通过（`VM37.6` 差 `0.80%`）后，Phase B `Baseline 0` 全部 **10/10 工况**收官（`C16max=0.0`、`M_y=k_y\theta_y` 差 `0.0009%`），最恶劣 `B0_LC5_rated_JS` 控制截面 `300° I-0` `VM37.6 = 134.32 MPa`（`SFy = 2.64`）、`VM30.0 = 167.81 MPa`（`SFy = 2.12`），全部通过 S355 校核 | `04-pontoon-sectional-loads/`（`s4-baseline0-verification-record.md`、`output/s4_sectional_loads_summary.json`、`s4_flex_angles_summary.csv`） |
+| 4 截面校核（并入 `Baseline 0`） | ✅ **已关门（2026-12-04）** | `LC2` `Fixed` vs `Gimbal` 实跑对比通过（`VM37.6` 差 `0.80%`）后，Phase B `Baseline 0` 全部 **10/10 工况**与频域 PSD 分解收官（`C16max=0.0`、`M_y=k_y\theta_y` 差 `0.0009%`；`LC2` `1.00 Hz` 峰压降 `96.2% → 0.0%`，`LC5` 固有带 `79.4%` / 波浪带 `20.6%`），最恶劣 `B0_LC5_rated_JS` 控制截面 `300° I-0` `VM37.6 = 134.32 MPa`（`SFy = 2.64`）、`VM30.0 = 167.81 MPa`（`SFy = 2.12`），全部通过 S355 校核 | `04-pontoon-sectional-loads/`（`s4-baseline0-verification-record.md`、`postprocess_s4_psd.m`、`output/s4_sectional_loads_summary.json`、`s4_flex_angles_summary.csv`、`s4_psd_summary.*`、`fig_s4_psd_*.png`） |
 | 5 核心章（柱内惯性式 WEC） | 🔄 **当前所在环节（核心章）** | 3 外柱干舱加装 `nonHydro` 惯性振子（压载质量划转，免重跑 AQWA）+ 因果阻抗控制 + 四档剥离与三维互馈增益 + §7.6 多维验证体系 | 详见本路线 §七 |
 
 ---
@@ -287,5 +287,5 @@
 | 阶段 3 现行（16 体 W1–W6） | `03-multibody-16body/`（`design-basis-w1-w2/`、`w3-dat-assembly/`、`w4-aqwa-run/`、`gate-a-verification/`、`w6-bemio/`、`gate-b-verification/`） | W1–W6 全部证据与脚本；`.h5` 与 `.mat` 在 Release `16-output` |
 | 阶段 3 现行（16 体 W7） | `03-multibody-16body/w7-wecsim-assembly/` | 阻尼定案文档、W7 装配与全系统 GATE 1B 总验收（已于 2026-11-27 关门，锁定 `quadDragK1`） |
 | 阶段 3 补盖静水校核 | `03-multibody-16body/hydrostatic-cap-check/` | `Body 2/3/6` 切口端盖补齐单体静水刚度校核（2026-12-03 通过，确认无需改网格） |
-| 阶段 4（截面载荷与柔性铰） | `04-pontoon-sectional-loads/` | 外柱分拆系泊 + 15 处 `Gimbal Joint` 建模、刚接 vs 柔性铰实跑对比记录与 `Baseline 0` 14 核并行/后处理脚本 |
+| 阶段 4（截面载荷与柔性铰） | `04-pontoon-sectional-loads/` | 外柱分拆系泊 + 15 处 `Gimbal Joint` 建模、刚接 vs 柔性铰对比、`Baseline 0` 并行/后处理（含 PSD）脚本与关门记录（`s4-baseline0-verification-record.md`、`output/`） |
 | 文献与基准原文 | `references/`（NREL 75698 / 76773 原文与中文版、学校论文规范）、`bibliography/`（22 篇阅读清单） | 基准参数出处与阶段 4/5 耦合验证及控制/互馈文献依据（含罗扬好、李良 2026《海洋工程》44(2):1–15） |
