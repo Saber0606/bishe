@@ -1,23 +1,23 @@
-=== Stage 4 PSD Frequency-Band Energy Decomposition (2026-12-04 11:40:05) ===
+=== Stage 4 PSD Frequency-Band Energy Decomposition (2026-12-08 17:01:56) ===
 Bands (Hz): NatFreq=[0.01,0.065] | Wave=[0.065,0.30] | Mid=[0.30,0.70] | Flex1Hz=[0.70,1.50] | High=[>1.50]
 
 --- Case: B0_LC5_rated_JS (win=[100.0, 400.0]s, dur=300.0s, dt=1.0e-02, welchWin=100.0s) ---
   Channel            | Var_Total | NatFreq   Wave%    Mid% Flex1Hz   High% |   PeakFreq
-  My_300_I0_MNm      |     365.9 |  79.40%  20.59%   0.01%   0.00%   0.00% |  0.0100 Hz
-  Pitch_deg          |    0.3719 |  94.65%   5.35%   0.00%   0.00%   0.00% |  0.0100 Hz
-  Heave_m            |   0.06882 |  26.02%  73.98%   0.00%   0.00%   0.00% |  0.0900 Hz
-  TowerBase_My_MNm   |      3054 |  69.69%  30.31%   0.01%   0.00%   0.00% |  0.0100 Hz
+  My_300_I0_MNm      |     366.2 |  79.41%  20.58%   0.01%   0.00%   0.00% |  0.0100 Hz
+  Pitch_deg          |    0.3721 |  94.65%   5.35%   0.00%   0.00%   0.00% |  0.0100 Hz
+  Heave_m            |   0.06881 |  26.02%  73.98%   0.00%   0.00%   0.00% |  0.0900 Hz
+  TowerBase_My_MNm   |      3054 |  69.69%  30.30%   0.01%   0.00%   0.00% |  0.0100 Hz
 
 --- Case: B0_LC2_rated_reg (win=[80.0, 120.0]s, dur=40.0s, dt=1.0e-02, welchWin=40.0s) ---
   Channel            | Var_Total | NatFreq   Wave%    Mid% Flex1Hz   High% |   PeakFreq
-  My_300_I0_MNm      |       131 |  61.84%  38.14%   0.00%   0.02%   0.00% |  0.0250 Hz
+  My_300_I0_MNm      |     131.1 |  61.83%  38.14%   0.00%   0.02%   0.00% |  0.0250 Hz
   Pitch_deg          |    0.1642 |  52.55%  47.45%   0.00%   0.00%   0.00% |  0.0250 Hz
-  Heave_m            |    0.1611 |   0.23%  99.77%   0.00%   0.00%   0.00% |  0.1000 Hz
+  Heave_m            |    0.1611 |   0.24%  99.76%   0.00%   0.00%   0.00% |  0.1000 Hz
   TowerBase_My_MNm   |      1899 |  25.90%  74.10%   0.00%   0.00%   0.00% |  0.1000 Hz
 
 --- Case: B0_S_hingeZeta0 (win=[80.0, 120.0]s, dur=40.0s, dt=1.0e-02, welchWin=40.0s) ---
   Channel            | Var_Total | NatFreq   Wave%    Mid% Flex1Hz   High% |   PeakFreq
-  My_300_I0_MNm      |      3533 |   2.26%   1.42%   0.00%  96.24%   0.08% |  1.0000 Hz
+  My_300_I0_MNm      |      3534 |   2.26%   1.42%   0.00%  96.24%   0.08% |  1.0000 Hz
   Pitch_deg          |    0.1642 |  52.55%  47.45%   0.00%   0.00%   0.00% |  0.0250 Hz
   Heave_m            |    0.1611 |   0.23%  99.74%   0.00%   0.02%   0.00% |  0.1000 Hz
-  TowerBase_My_MNm   |      1963 |  25.04%  71.70%   0.00%   2.32%   0.94% |  0.1000 Hz
+  TowerBase_My_MNm   |      1963 |  25.04%  71.69%   0.00%   2.32%   0.94% |  0.1000 Hz

@@ -174,10 +174,10 @@
 | `04-pontoon-sectional-loads/output/s4_sectional_loads_report.txt` | **阶段 4 `Baseline 0` 15 截面载荷可读报告原件（2026-12-08 补盖静水定版，20,984 B，SHA-256 `ea3fba07…`）**：逐工况 15 截面详表与控制截面定位 |
 | `04-pontoon-sectional-loads/output/s4_flex_angles_summary.csv` | **阶段 4 `Baseline 0` 15 截面三轴相对转角汇总原件（2026-12-08 补盖静水定版，32,535 B，SHA-256 `35e46d27…`）**：各工况稳态窗内 15 道 `Gimbal Joint` 三轴转角均值/绝对峰值/RMS（deg） |
 | `04-pontoon-sectional-loads/output/s4_parallel_run_log.txt` | **阶段 4 Phase B 4 核主批运行日志原件（2026-12-08 补盖静水定版，1,355 B，SHA-256 `3a1856e3…`）**：一次性 10/10 零失败完赛日志（壁钟 `66.1 min`、`C16max = 0.0`、`B0_LC5` `3937.3 s`、`B0_S_hingeZeta0` `1669.6 s`） |
-| `04-pontoon-sectional-loads/output/s4_psd_summary.txt` | **阶段 4 频域 PSD 能量分解汇总表原件（2026-12-04 归档，1,783 B，SHA-256 `0db32339…`）**：`postprocess_s4_psd.m` 实测输出的 3 工况 4 通道五频带能量占比与主峰频率汇总 |
-| `04-pontoon-sectional-loads/output/s4_psd_summary.json` | **阶段 4 频域 PSD 能量分解结构化数据原件（2026-12-04 归档，4,927 B，SHA-256 `e86b2d46…`）**：同上频带占比、总波动方差与主峰频率机器可读版 |
-| `04-pontoon-sectional-loads/output/fig_s4_psd_lc5.png` | **阶段 4 `B0_LC5_rated_JS` 频域 PSD 实测图（2026-12-04 归档，54,934 B，SHA-256 `cfc24332…`）**：展示控制截面 `300° I-0`（低频固有带 `79.4%` / 波浪带 `20.6%` / `1 Hz` `0.0%`）与塔基弯矩（`69.7%` / `30.3%` / `0.0%`）PSD 分布 |
-| `04-pontoon-sectional-loads/output/fig_s4_psd_zeta_ablation.png` | **阶段 4 `LC2` 阻尼消融 PSD 实测图（2026-12-04 归档，88,783 B，SHA-256 `f0f67ac3…`）**：实证 `0–0.35 Hz` 频段 `ζ=0%` 与 `ζ=1%` 重合、`1.00 Hz` 振铃峰压降 5 个数量级（`96.2% → 0.0%`） |
+| `04-pontoon-sectional-loads/output/s4_psd_summary.txt` | **阶段 4 频域 PSD 能量分解汇总表原件（2026-12-08 补盖静水版重算，1,783 B，SHA-256 `f8582342…`）**：`postprocess_s4_psd.m` 实测输出的 3 工况 4 通道五频带能量占比与主峰频率汇总 |
+| `04-pontoon-sectional-loads/output/s4_psd_summary.json` | **阶段 4 频域 PSD 能量分解结构化数据原件（2026-12-08 补盖静水版重算，4,927 B，SHA-256 `f7e469f5…`）**：同上频带占比、总波动方差与主峰频率机器可读版 |
+| `04-pontoon-sectional-loads/output/fig_s4_psd_lc5.png` | **阶段 4 `B0_LC5_rated_JS` 频域 PSD 实测图（2026-12-08 补盖静水版重算，54,928 B，SHA-256 `66347c81…`）**：展示控制截面 `300° I-0`（低频固有带 `79.41%` / 波浪带 `20.58%` / `1 Hz` `0.00%`）与塔基弯矩（`69.69%` / `30.30%` / `0.00%`）PSD 分布 |
+| `04-pontoon-sectional-loads/output/fig_s4_psd_zeta_ablation.png` | **阶段 4 `LC2` 阻尼消融 PSD 实测图（2026-12-08 补盖静水版重算，88,653 B，SHA-256 `22697e7b…`）**：实证 `0–0.35 Hz` 频段 `ζ=0%` 与 `ζ=1%` 重合、`1.00 Hz` 振铃峰压降 5 个数量级（`96.24% → 0.02%`） |
 
 ## references（参考文献与规范原件）
 
