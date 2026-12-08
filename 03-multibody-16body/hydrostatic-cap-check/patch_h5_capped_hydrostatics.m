@@ -84,7 +84,10 @@ function patch_h5_capped_hydrostatics(h5Path, ah1Dir)
     rg  = rho * g;
     fprintf('[H5 Params] rho = %.2f kg/m^3, g = %.4f m/s^2, rho*g = %.4f\n', rho, g, rg);
 
-    oldRec = repmat(struct('disp',0.0, 'cb',zeros(3,1), 'K',zeros(6,6)), 16, 1);
+    oldRec   = repmat(struct('disp',0.0, 'cb',zeros(3,1), 'K',zeros(6,6)), 16, 1);
+    oldKCell = cell(16, 1);
+    maxRow6  = 0.0;
+    maxCol6  = 0.0;
     for b = 1:16
         cgDs   = sprintf('/body%d/properties/cg', b);
         cbDs   = sprintf('/body%d/properties/cb', b);
@@ -99,18 +102,40 @@ function patch_h5_capped_hydrostatics(h5Path, ah1Dir)
         cgDiff = max(abs(double(oldCg(:)) - capped(b).cog(:)));
         assert(cgDiff <= 1e-3, 'Body %d 重心不匹配 (max diff = %.4g m)，终止写入', b, cgDiff);
         assert(isequal(size(oldK), [6 6]), 'Body %d linear_restoring_stiffness 维度不是 [6 6]', b);
-        assert(max(abs(double(oldK(6, :)))) < 1e-10, 'Body %d 第 6 行非零，疑似矩阵存储方向异常', b);
-        if b == 6
-            assert(double(oldK(4, 6)) * rg < -1e6 && capped(b).K(4, 6) < -1e6, ...
-                'Body 6 K(4,6) 符号方向校验未通过，终止写入以防转置错误');
-        end
+
+        oldKCell{b} = double(oldK);
+        maxRow6 = max(maxRow6, max(abs(oldKCell{b}(6, :))));
+        maxCol6 = max(maxCol6, max(abs(oldKCell{b}(:, 6))));
 
         oldRec(b).disp = double(oldDisp(1));
         oldRec(b).cb   = double(oldCb(:));
-        oldRec(b).K    = double(oldK) * rg;
     end
 
-    %% 5. 覆盖写入 16 个体的静水属性 (保持精确维度与数据类型)
+    k6Raw = oldKCell{6} * rg;
+    if maxCol6 < 1e-8 && maxRow6 > 1e-3
+        % BEMIO writeBEMIOH5 写入 hydro.Khs(:,:,i)'，MATLAB h5read 直接读出为转置 K.' (第6列全0、第6行含K46/K56)
+        storeTransposed = true;
+        assert(k6Raw(6, 4) < -1e6 && abs(k6Raw(4, 6)) < 1e-3 && capped(6).K(4, 6) < -1e6, ...
+            'Body 6 转置矩阵方向复核失败: K_h5(6,4)=%.3e, K_h5(4,6)=%.3e', k6Raw(6, 4), k6Raw(4, 6));
+        fprintf('[H5 Orientation] 检测到 BEMIO 转置存储 (K_h5 = K.'', 第6列=0, Body6 K_h5(6,4)=%.3e)\n', k6Raw(6, 4));
+    elseif maxRow6 < 1e-8 && maxCol6 > 1e-3
+        storeTransposed = false;
+        assert(k6Raw(4, 6) < -1e6 && abs(k6Raw(6, 4)) < 1e-3 && capped(6).K(4, 6) < -1e6, ...
+            'Body 6 正序矩阵方向复核失败: K_h5(4,6)=%.3e, K_h5(6,4)=%.3e', k6Raw(4, 6), k6Raw(6, 4));
+        fprintf('[H5 Orientation] 检测到正序存储 (K_h5 = K, 第6行=0, Body6 K_h5(4,6)=%.3e)\n', k6Raw(4, 6));
+    else
+        error('未能识别 .h5 刚度矩阵存储方向 (maxRow6=%.3e, maxCol6=%.3e)', maxRow6, maxCol6);
+    end
+
+    for b = 1:16
+        if storeTransposed
+            oldRec(b).K = oldKCell{b}.' * rg;
+        else
+            oldRec(b).K = oldKCell{b} * rg;
+        end
+    end
+
+    %% 5. 覆盖写入 16 个体的静水属性 (保持精确维度、数据类型与 BEMIO 存储方向)
     for b = 1:16
         cbDs   = sprintf('/body%d/properties/cb', b);
         dispDs = sprintf('/body%d/properties/disp_vol', b);
@@ -120,9 +145,14 @@ function patch_h5_capped_hydrostatics(h5Path, ah1Dir)
         oldDisp = h5read(h5Path, dispDs);
         oldK    = h5read(h5Path, kDs);
 
+        kWrite = capped(b).K / rg;
+        if storeTransposed
+            kWrite = kWrite.';
+        end
+
         newDisp = cast(reshape(double(capped(b).disp), size(oldDisp)), 'like', oldDisp);
         newCb   = cast(reshape(double(capped(b).cob),  size(oldCb)),   'like', oldCb);
-        newK    = cast(reshape(double(capped(b).K / rg), size(oldK)),  'like', oldK);
+        newK    = cast(reshape(double(kWrite),         size(oldK)),    'like', oldK);
 
         h5write(h5Path, dispDs, newDisp);
         h5write(h5Path, cbDs,   newCb);
@@ -141,8 +171,19 @@ function patch_h5_capped_hydrostatics(h5Path, ah1Dir)
     maxPontoonKrot = 0.0;
 
     for b = 1:16
-        dNow = double(h5read(h5Path, sprintf('/body%d/properties/disp_vol', b))); dNow = dNow(1);
-        kNow = double(h5read(h5Path, sprintf('/body%d/hydro_coeffs/linear_restoring_stiffness', b))) * rg;
+        dNow    = double(h5read(h5Path, sprintf('/body%d/properties/disp_vol', b))); dNow = dNow(1);
+        cbNow   = double(h5read(h5Path, sprintf('/body%d/properties/cb', b)));
+        kNowRaw = double(h5read(h5Path, sprintf('/body%d/hydro_coeffs/linear_restoring_stiffness', b))) * rg;
+        if storeTransposed
+            kNow = kNowRaw.';
+        else
+            kNow = kNowRaw;
+        end
+
+        assert(abs(dNow - capped(b).disp) <= 1e-8, 'Body %d disp_vol 写后回读偏差', b);
+        assert(max(abs(cbNow(:) - capped(b).cob(:))) <= 1e-8, 'Body %d cb 写后回读偏差', b);
+        assert(max(abs(kNow(:) - capped(b).K(:))) <= 1e-5 * max(1, max(abs(capped(b).K(:)))), ...
+            'Body %d linear_restoring_stiffness 写后回读偏差', b);
 
         dispSumNew = dispSumNew + dNow;
         k33SumNew  = k33SumNew  + kNow(3, 3);
