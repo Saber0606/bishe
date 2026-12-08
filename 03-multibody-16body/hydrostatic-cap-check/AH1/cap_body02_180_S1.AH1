@@ -1,4 +1,4 @@
-* DATE:03/12/26      TIME:16:57:53      RUN:E:\S\科研\毕设\model\16\hydrostatic-cap-check\hydrostatic-cap-check\try\cap_body02_180_S1
+* DATE:08/12/26      TIME:13:55:06      RUN:E:\S\科研\毕设\model\16\hydrostatic-cap-check\hydrostatic-cap-check\dat\cap_body02_180_S1
 * FILE VERSION NO 5  CREATED BY AQWA-LINE VERSION 2022 R1.
 * ADDED MASS AND DAMPING AT LOW-FREQUENCY (0.001RAD/S), AND ADDED MASS AT HIGH-
 * FREQUENCY (100.0RAD/S) ARE OUTPUT, IF LHFR OPTION IS ON

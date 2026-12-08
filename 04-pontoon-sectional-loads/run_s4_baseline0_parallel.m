@@ -759,6 +759,9 @@ function cases = s4par_build_baseline0_queue(parkedAeroRel)
         c = cases(3).cfg;
         c.dampingVer        = sensList{k, 2};
         c.hingeDampingScale = sensList{k, 3};
+        if strcmp(sensList{k, 1}, 'B0_S_hingeZeta0')
+            c.dt = 0.0002; % 无结构阻尼 1.00 Hz 模态下 dt=0.0005 s 会在 100.9s 发散，锁定 0.0002 s
+        end
         cases(end+1) = struct('name', sensList{k, 1}, 'cfg', c, 'phase', 'B0'); %#ok<AGROW>
     end
 end

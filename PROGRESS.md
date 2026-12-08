@@ -359,3 +359,12 @@
   - `B0_S_hingeZeta0`：控制截面 `VM37.6 = 152.78 MPa`（`+20.14%`，`SFy = 2.32`；`30.0 mm` `190.86 MPa`，`SFy = 1.86`），全 15 截面最大 `+63.64%`（`180° I-2`），但均值（`My mean -0.08%`、`VM mean +0.04%`）与有效值（`VM rms +0.92%`）变化均 `< 1%`，`My std` 飙升 `+338.41%`——实证 `1%` 结构阻尼未削弱波频主载荷，而是消除了无阻尼非物理高频振铃并保障数值稳定。
 - **频域 PSD 能量分解闭环（补齐路线 V2.7 §6.4 末项）**：运行零工具箱依赖脚本 `postprocess_s4_psd.m` 实测：① `LC2` `ζ=0%` vs `ζ=1%` 在 `0–0.35 Hz` 几乎完全重合，而 `1.00 Hz` 弯曲模态峰由 `~10⁵ (MN·m)²/Hz`（占总波动能量 `96.2%`）压降 5 个数量级至 `0.0%`（波浪频带占比恢复为 `38.1%`）；② `B0_LC5_rated_JS` 控制截面 `300° I-0` `My` 低频固有带 `79.4%`、波浪带 `20.6%`、`1 Hz` `0.0%`（塔基弯矩 `69.7% / 30.3% / 0.0%`），直接印证阶段 5 柱内 WEC 对齐全系统纵摇固有频率（`0.036 Hz`）的调谐方向。
 - **归档与状态**：新增 `04-pontoon-sectional-loads/postprocess_s4_psd.m`、关门记录 `04-pontoon-sectional-loads/s4-baseline0-verification-record.md` 及 8 个原始输出文件入 `04-pontoon-sectional-loads/output/`（`s4_sectional_loads_summary.json`、`s4_flex_angles_summary.csv`、`s4_parallel_run_log.txt`、`s4_parallel_run_log_rerun_zeta0.txt`、`s4_psd_summary.txt`、`s4_psd_summary.json`、`fig_s4_psd_lc5.png`、`fig_s4_psd_zeta_ablation.png`），同步更新 `FILES.md`、`AGENTS.md`、`00-route/technical-route-v2.5.md` 与 `README.md`。**阶段 4（`Baseline 0`）正式关门，下一步全面转入阶段 5（外柱干舱内置惯性式 WEC 阻抗控制与风浪互馈增益）。**
+
+## 2026-12-08：全 16 体补盖 `.AH1` 补跑入仓与 `.h5` 无损静水替换准备
+
+- **背景**：为消除 16 体开口切面带来的浮心 `CoB_z` 积分漂移及全浸浮筒段出现 `10⁵` 量级负/非零静水刚度残差的理论观感隐患，Saber 在工作机 AQWA-Line 2022 R1 补齐跑完全部 16 个水下闭合单体 `.AH1`（`cap_body01_CEN.AH1` .. `cap_body16_300_COL.AH1`）并归档至 `03-multibody-16body/hydrostatic-cap-check/AH1/`。
+- **全 16 体聚合复核**：12 个全浸浮筒段静水刚度全部归零至数值精度量级（`|K33|max = 0.590 N/m`、`|K44/K55|max = 2.203×10⁴ N·m/rad`）；16 个闭合单体聚合总排水 `20,157.83 m³`（`+0.0001%`）、`Σ K33 = 4.460130×10⁶ N/m`（`-0.0031%`）、`AGG K44 = 5.229103×10⁹ N·m/rad`（`-0.0038%`）、`AGG K55 = 5.229132×10⁹ N·m/rad`（`-0.0023%`）。
+- **新增替换脚本与步长防错**：
+  - 新增 `03-multibody-16body/hydrostatic-cap-check/patch_h5_capped_hydrostatics.m`（保留 $A, B, F_{\text{exc}}$ 与 IRF 不动，自动备份 `futi_16body_open16_backup.h5`，校核 `cg` 一致性与矩阵方向后覆盖写入 16 个体的 `disp_vol`、`cb`、`linear_restoring_stiffness`）；
+  - 在 `04-pontoon-sectional-loads/run_s4_baseline0_parallel.m` 中将 `B0_S_hingeZeta0` 直接锁定 `dt = 0.0002 s`，避免重跑 Phase B 时再次在 `t = 100.9 s` 发散；
+  - Saber 已决定重跑阶段 4 柔性铰 `Baseline 0` 全工况以刷新精准静水基准（不重跑刚接 `Fixed_LC2`），工作机待执行补丁并备份旧 `s4_results` 后重跑。

@@ -2,7 +2,7 @@
 
 本文件是本仓库的入口说明：项目内容、当前进度（带证据出处）、文件分类、下一步工作、口径红线、工作规则都在这里。读完本文件，再按第 0 节的顺序读其余文件，不要跳过口径部分直接引用数字。
 
-进度快照日期：2026-12-04。本文件与仓库内容冲突时，以被引用的原始记录文件为准，并把冲突报给仓库所有者 Saber，不要自行改口径。
+进度快照日期：2026-12-08。本文件与仓库内容冲突时，以被引用的原始记录文件为准，并把冲突报给仓库所有者 Saber，不要自行改口径。
 
 ## 0. 阅读顺序
 
@@ -25,13 +25,13 @@
 
 阶段地图（全程 14 周计划，技术路线 V2.7，文件仍为 `00-route/technical-route-v2.5.md`）：
 
-| 阶段 | 内容 | 状态（2026-12-04） |
+| 阶段 | 内容 | 状态（2026-12-08） |
 |---|---|---|
 | 0 | 准备与基准确立 | 已完成 |
 | 1（1A） | AQWA 整体纯浮体建模与验证（GATE 1A） | 已通过 |
 | 2 | 180° 浮筒二体切分，一级验收 | 已通过一级 |
-| 3 | 多体链路：AQWA 多体 → BEMIO → WEC-Sim（W1–W7，GATE-A/B + 全系统总验收） | **已全部关门（2026-11-27；2026-12-03 补过切口补盖单体静水校核）**：16 体 W1–W6（GATE-A/B）与 **W7 / GATE 1B 全系统总验收**均已通过，正式锁定 `quadDragK1`（1.0 版）为主版；2026-12-03 按导师要求对 `Body 2/3/6` 补齐水下切口端盖单算复核静水刚度（外柱 `K44/K55` 差 `-0.14%/-0.19%`、全浸段残差占整平台万分之一），确认无需逐体替换，见 `03-multibody-16body/hydrostatic-cap-check/hydrostatic-cap-check-record.md` |
-| 4 | 下浮筒截面内力提取与校核（`Baseline 0`） | **已全部关门（2026-12-04）**：Phase A 数值验证与 `LC2` 刚接 vs 柔性铰实跑对比（控制截面 `VM37.6` 差 `0.80%`）通过后，Phase B `Baseline 0` 全部 **10/10 工况**（6 主工况 `B0_LC0`–`B0_LC5` + 4 敏感性 `noEndcap/S3/Z/hingeZeta0`）与频域 PSD 能量分解均已收官（`C16max = 0.0`、`B0_S_hingeZeta0` 以 `dt=0.0002 s` 补跑过门且全 15 截面 $M_y=k_y\theta_y$ 最大误差 `0.0009%`；`LC2` `1.00 Hz` 振铃峰压降 `96.2% → 0.0%`，`LC5` 控制截面低频固有带 `79.4%` / 波浪带 `20.6%`）。最恶劣主工况 `B0_LC5_rated_JS` 控制截面 `300° I-0` `VM37.6 = 134.32 MPa`（`SFy = 2.64`）、`VM30.0 = 167.81 MPa`（`SFy = 2.12`），全 10 工况均通过 S355 校核（`[σ] = 236.67 MPa`），详见 `04-pontoon-sectional-loads/s4-baseline0-verification-record.md` |
+| 3 | 多体链路：AQWA 多体 → BEMIO → WEC-Sim（W1–W7，GATE-A/B + 全系统总验收） | **已全部关门（2026-11-27；2026-12-08 补齐全 16 体闭盖静水替换工具）**：16 体 W1–W6（GATE-A/B）与 **W7 / GATE 1B 全系统总验收**均已通过，正式锁定 `quadDragK1`（1.0 版）为主版；2026-12-03 首查 `Body 2/3/6` 切口补盖单算证实残差仅占整平台万分之一，**2026-12-08 补齐跑完全部 16 体闭合单体 `.AH1`**（聚合 `Σ DISP +0.0001%`、`Σ K33 -0.0031%`、`K44/K55 -0.0038%/-0.0023%`，12 浮筒段 `|K33| ≤ 0.59 N/m`、`≤ 2.20×10⁴ N·m/rad`）并新增 `patch_h5_capped_hydrostatics.m` 供零静水残差版重跑，见 `03-multibody-16body/hydrostatic-cap-check/hydrostatic-cap-check-record.md` |
+| 4 | 下浮筒截面内力提取与校核（`Baseline 0`） | **首轮已关门（2026-12-04）；待以 16 体补盖静水 `.h5` 刷新重跑柔性铰全工况（2026-12-08）**：首轮（16 体开口静水 `.h5`）Phase B 全部 10/10 工况与 PSD 均已收官（控制截面 `B0_LC5_rated_JS` `300° I-0` `VM37.6 = 134.32 MPa` / `SFy = 2.64`、`VM30.0 = 167.81 MPa` / `SFy = 2.12`，详见 `04-pontoon-sectional-loads/s4-baseline0-verification-record.md`）。为消除全浸浮筒段静水负残差观感，`run_s4_baseline0_parallel.m` 已将 `B0_S_hingeZeta0` 锁定 `dt = 0.0002 s`，待工作机运行 `patch_h5_capped_hydrostatics` 后重跑全部 10 个柔性铰工况（不重跑刚接 `Fixed_LC2`）并对前后结果作对比 |
 | 5 | 外柱干舱内置惯性式 WEC 阻抗控制与互馈增益（**正式题目的核心章**） | 未开始（V2.7 定型为 `nonHydro=1` 压载切分内置振子，免重跑 AQWA） |
 
 ## 2. 当前进度快照（每条附证据出处）
@@ -93,7 +93,7 @@
 │   ├── gate-a-verification/         # 更正 W5/GATE-A 关门证据（2026-11-16）：关门记录 + 三笔账脚本/结果 + 激励力全谱合成与裁决（脚本/JSON/CSV/NPZ，NPZ 为 GATE-B 对照锚）+ LIS 印刷版交叉核查
 │   ├── w6-bemio/                    # 更正 W6：BEMIO 脚本 bemio_futi_16body.m（2026-11-16 已运行成功）+ output/（产出说明 + 运行日志；.h5/hydro.mat 打包存 Release 16-output）
 │   ├── gate-b-verification/         # 更正 W6/GATE-B 关门证据（2026-11-16）：复核记录 + 脚本 + 结果 JSON + 合成 NPZ（待网页上传）
-│   ├── hydrostatic-cap-check/       # 补齐切口封盖单体静水刚度校核（2026-12-03）：生成/比对脚本 + 16 体补盖 .dat + Body 2/3/6 实跑 .AH1 + 校核记录
+│   ├── hydrostatic-cap-check/       # 补齐切口封盖单体静水刚度校核（2026-12-03 初核，2026-12-08 补齐 16 体）：生成/比对/补丁脚本（含 `patch_h5_capped_hydrostatics.m`）+ 16 体补盖 .dat + 全 16 体实跑 .AH1 + 校核记录
 │   └── w7-wecsim-assembly/          # 更正 W7 装配与全系统验收（2026-11-27 关门）：阻尼定案（quadDragK1）、W7 装配脚本与 GATE 1B 总验收记录
 ├── 04-pontoon-sectional-loads/      # 阶段 4（已关门）：外柱分拆系泊 + 三轴柔性铰建模/批处理/后处理（含 PSD）脚本、刚接 vs 柔性铰对比记录、Baseline 0 10 工况与 PSD 关门记录（s4-baseline0-verification-record.md）及原始汇总/转角/日志/PSD 谱图（output/）
 └── references/                      # 参考文献与规范原件：NREL 两份报告 PDF、学校撰写规范 .doc、SOURCES.md 索引
