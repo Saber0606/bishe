@@ -1,11 +1,12 @@
-=== Stage 4 Baseline 0 Multi-Process Parallel Run (2026-12-04 08:42:23) ===
-Workers=4 | DefaultSimuMode=normal | Pending=9
-[Done  1/ 9 | Wall 6.3 min] B0_LC0_still         | mode=normal      | elapsed=334.8s | C16max=0.0e+00 | maxAng=0.0670 deg
-[Done  2/ 9 | Wall 16.1 min] B0_LC3_above_18mps   | mode=normal      | elapsed=918.5s | C16max=0.0e+00 | maxAng=0.1025 deg
-[Done  3/ 9 | Wall 16.3 min] B0_LC1_below_8mps    | mode=normal      | elapsed=932.1s | C16max=0.0e+00 | maxAng=0.0718 deg
-[Done  4/ 9 | Wall 22.1 min] B0_LC4_misaligned60  | mode=normal      | elapsed=911.4s | C16max=0.0e+00 | maxAng=0.0884 deg
-[Done  5/ 9 | Wall 33.0 min] B0_S_K1_Z            | mode=normal      | elapsed=950.2s | C16max=0.0e+00 | maxAng=0.0870 deg
-[Done  6/ 9 | Wall 33.1 min] B0_S_K1_S3           | mode=normal      | elapsed=960.3s | C16max=0.0e+00 | maxAng=0.0842 deg
-[Done  7/ 9 | Wall 37.5 min] B0_S_K1_noEndcap     | mode=normal      | elapsed=893.3s | C16max=0.0e+00 | maxAng=0.0858 deg
-[FAIL  8/ 9] B0_S_hingeZeta0      | 在时间 100.94574999999999 处，模块 'SModel_16body_s4/Constraint16/CONSTRAINT (Bushing Joint)' 中状态 'SModel_16body_s4.Constraint16.CONSTRAINT_Bushing_Joint.Px.v' 的导数不是有限值。仿真将停止。解中可能存在一个奇异点。如果没有，请尝试减小步长(通过减小定步长或通过收紧误差容限) (日志保留于 E:\S\科研\毕设\model\16\wecsim\s4_par_work\B0_S_hingeZeta0)
-[Done  9/ 9 | Wall 67.1 min] B0_LC5_rated_JS      | mode=normal      | elapsed=3988.2s | C16max=0.0e+00 | maxAng=0.0866 deg
+=== Stage 4 Baseline 0 Multi-Process Parallel Run (2026-12-08 14:30:56) ===
+Workers=4 | DefaultSimuMode=normal | Pending=10
+[Done  1/10 | Wall 5.8 min] B0_LC0_still         | mode=normal      | elapsed=320.4s | C16max=0.0e+00 | maxAng=0.0670 deg
+[Done  2/10 | Wall 15.3 min] B0_LC2_rated_reg     | mode=normal      | elapsed=873.4s | C16max=0.0e+00 | maxAng=0.0858 deg
+[Done  3/10 | Wall 15.4 min] B0_LC1_below_8mps    | mode=normal      | elapsed=881.0s | C16max=0.0e+00 | maxAng=0.0718 deg
+[Done  4/10 | Wall 20.6 min] B0_LC3_above_18mps   | mode=normal      | elapsed=852.4s | C16max=0.0e+00 | maxAng=0.1026 deg
+[Done  5/10 | Wall 29.8 min] B0_LC4_misaligned60  | mode=normal      | elapsed=843.5s | C16max=0.0e+00 | maxAng=0.0884 deg
+[Done  6/10 | Wall 30.0 min] B0_S_K1_Z            | mode=normal      | elapsed=845.9s | C16max=0.0e+00 | maxAng=0.0870 deg
+[Done  7/10 | Wall 35.2 min] B0_S_K1_S3           | mode=normal      | elapsed=845.5s | C16max=0.0e+00 | maxAng=0.0842 deg
+[Done  8/10 | Wall 43.3 min] B0_S_K1_noEndcap     | mode=normal      | elapsed=782.4s | C16max=0.0e+00 | maxAng=0.0858 deg
+[Done  9/10 | Wall 58.3 min] B0_S_hingeZeta0      | mode=normal      | elapsed=1669.6s | C16max=0.0e+00 | maxAng=0.1073 deg
+[Done 10/10 | Wall 66.1 min] B0_LC5_rated_JS      | mode=normal      | elapsed=3937.3s | C16max=0.0e+00 | maxAng=0.0866 deg
