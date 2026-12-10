@@ -52,12 +52,13 @@ AQWA 整体纯浮体 → 多体切分 → BEMIO → WEC-Sim 约束建模 → 横
 │   ├── hydrostatic-cap-check/           # 补齐切口封盖单体静水刚度校核（2026-12-03 通过）
 │   └── w7-wecsim-assembly/              # 更正 W7 装配与全系统 GATE 1B 总验收（2026-11-27 关门，锁定 quadDragK1）
 ├── 04-pontoon-sectional-loads/          # 阶段 4（已关门）：外柱分拆系泊 + 三轴柔性铰建模/批处理脚本、LC2 对比记录与 Baseline 0 10 工况关门记录（output/）
+├── 05-wec-impedance-control/            # 阶段 5：柱内惯性式 WEC 阻抗控制与互馈增益（s5-load-case-matrix.md，2026-12-10 定型）
 └── references/                          # 参考文献与规范原件：NREL 两份报告 PDF + 学校撰写规范 .doc + SOURCES.md 索引
 ```
 
 2026-11-13 之前的旧路径与新路径的对照表见 `FILES.md` 的「结构整理」一节。
 
-## 当前进度（截至 2026-12-08）
+## 当前进度（截至 2026-12-10）
 
 - 阶段 0：已完成
 - 阶段 1A：已通过（GATE 1A）
@@ -65,9 +66,9 @@ AQWA 整体纯浮体 → 多体切分 → BEMIO → WEC-Sim 约束建模 → 横
 - 阶段 3：**16 体主线已全部关门（2026-11-27；2026-12-08 补齐全部 16 体闭合单体静水 `.AH1` 与 `.h5` 替换工具）**
   - 19 体口径（W1–W6、GATE-A/GATE-B）保留为历史执行证据（见 `03-multibody-19body/`）；
   - **16 体现行主线（W1–W7）全部完成**：W1–W6（AQWA + BEMIO，GATE-A 0.104% / GATE-B ≤0.386%）已关门；**W7 / GATE 1B**（16 体 + `MOST` IEA 15 MW + `MooringNLStatic`）已于 2026-11-27 完成 `quadDragK1` 全套自由衰减与规则波基准验收并锁定 `quadDragK1`；2026-12-08 补齐跑完全部 16 体闭合单体 `.AH1`（`Σ DISP +0.0001%`、`Σ K33 -0.0031%`、`K44/K55 -0.0038%/-0.0023%`）并新增 `patch_h5_capped_hydrostatics.m` 完成 `.h5` 零残差静水替换。
-- 阶段 4：**`Baseline 0` 已正式关门（2026-12-08 补盖静水定版，取代 12-04 初版）**
-  - 采用补盖闭合静水版 `futi_16body.h5` 在 4 核 `matlab -batch` 下一次性 **10/10** 零失败完成全部 Phase B 工况（壁钟 `66.1 min`、`B0_S_hingeZeta0` `dt=0.0002 s`、`C16max = 0.0`、$M_y=k_y\theta_y$ 最大误差 `0.00094%`）；彻底消除 `180°` 臂虚假静水扭矩（`LC0` `180° I-0` `0.575 → 0.015 MN·m`、`-97.44%`，`60°/300°` 对称差 `0.24%`），主载荷与初版偏差 `≤ 0.024%`；最恶劣主工况 `B0_LC5_rated_JS` 控制截面 `300° I-0` `VM37.6 = 134.34 MPa`（`SFy = 2.64`）、`VM30.0 = 167.84 MPa`（`SFy = 2.12`），全 10 工况均通过 S355 校核（详见 `04-pontoon-sectional-loads/s4-baseline0-verification-record.md`）。
-- **下一步（阶段 5，核心章）**：在状态 A `Baseline 0` 基线上开展外柱干舱内置惯性式 WEC（`nonHydro=1`）阻抗控制与四档剥离三维互馈增益研究（详见 `00-route/technical-route-v2.5.md` §七）。
+- 阶段 4：**模型验证已全部闭环（2026-12-08 补盖静水定版；2026-12-10 补跑 `k×0.1` 降刚度验证）**
+  - 采用补盖闭合静水版 `futi_16body.h5` 在 4 核 `matlab -batch` 下一次性 **10/10** 零失败完成全部 Phase B 工况（壁钟 `66.1 min`、`B0_S_hingeZeta0` `dt=0.0002 s`、`C16max = 0.0`、$M_y=k_y\theta_y$ 最大误差 `0.00094%`）；彻底消除 `180°` 臂虚假静水扭矩（`LC0` `180° I-0` `0.575 → 0.015 MN·m`、`-97.44%`，`60°/300°` 对称差 `0.24%`），主载荷与初版偏差 `≤ 0.024%`；最恶劣主工况 `B0_LC5_rated_JS` 控制截面 `300° I-0` `VM37.6 = 134.34 MPa`（`SFy = 2.64`）、`VM30.0 = 167.84 MPa`（`SFy = 2.12`），全 10 工况均通过 S355 校核（详见 `04-pontoon-sectional-loads/s4-baseline0-verification-record.md`）；另 2026-12-10 `k×0.1` 将 `300° I-0` 转角放大至 `0.9345°`（日志待补归档），正式工程对比基准并入阶段 5 新 10 工况矩阵。
+- **下一步（阶段 5，核心章）**：**规划与 10 工况矩阵已于 2026-12-10 定型**（[s5-load-case-matrix.md](05-wec-impedance-control/s5-load-case-matrix.md)）；即将在状态 A 10 工况同源基准上开展外柱干舱内置惯性式 WEC（`nonHydro=1`）建模、`0.036 Hz` 基准 / 因果阻抗控制与四档剥离三维互馈增益实跑研究（详见 `00-route/technical-route-v2.5.md` §七）。
 
 全程进度与待办见 [`PROGRESS.md`](PROGRESS.md)。
 
