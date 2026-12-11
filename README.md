@@ -53,6 +53,7 @@ AQWA 整体纯浮体 → 多体切分 → BEMIO → WEC-Sim 约束建模 → 横
 │   └── w7-wecsim-assembly/              # 更正 W7 装配与全系统 GATE 1B 总验收（2026-11-27 关门，锁定 quadDragK1）
 ├── 04-pontoon-sectional-loads/          # 阶段 4（已关门）：外柱分拆系泊 + 三轴柔性铰建模/批处理脚本、LC2 对比记录与 Baseline 0 10 工况关门记录（output/）
 ├── 05-wec-impedance-control/            # 阶段 5：柱内惯性式 WEC 阻抗控制与互馈增益（s5-load-case-matrix.md，2026-12-10 定型）
+├── Float8/                              # 独立技术路线外部验证目录（不与主课题 01–05 混放）：8 体 Mega-Float 水弹性与铰链位置对照验证（对标罗扬好、李良 2026 §2.4）
 └── references/                          # 参考文献与规范原件：NREL 两份报告 PDF + 学校撰写规范 .doc + SOURCES.md 索引
 ```
 

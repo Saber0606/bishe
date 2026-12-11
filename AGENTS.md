@@ -97,6 +97,7 @@
 │   └── w7-wecsim-assembly/          # 更正 W7 装配与全系统验收（2026-11-27 关门）：阻尼定案（quadDragK1）、W7 装配脚本与 GATE 1B 总验收记录
 ├── 04-pontoon-sectional-loads/      # 阶段 4（模型验证已闭环，含 12-08 补盖定版 10/10 与 12-10 k×0.1 降刚度验证）：外柱分拆系泊 + 三轴柔性铰建模/批处理/后处理（含 PSD）脚本、Baseline 0 关门记录（s4-baseline0-verification-record.md）及原始汇总/转角/日志/PSD 谱图（output/）
 ├── 05-wec-impedance-control/        # 阶段 5（规划与 10 工况矩阵已定型，2026-12-10 新建）：正式对比工况矩阵与控制整定规范（s5-load-case-matrix.md）
+├── Float8/                          # 独立技术路线外部验证目录（2026-12-11 新建，与主课题 01–05 严格隔离）：Mega-Float 8 体分段平板水弹性与铰链位置对照验证（对标罗扬好、李良 2026 §2.4）
 └── references/                      # 参考文献与规范原件：NREL 两份报告 PDF、学校撰写规范 .doc、SOURCES.md 索引
 ```
 
