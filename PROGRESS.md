@@ -395,3 +395,8 @@
 
 - 获入 Yago & Endo (1996) 原文 [`Float8/1996_341.pdf`](./Float8/1996_341.pdf)（1,678,430 B），将外部验证任务书升级至 `v2.1` 并新建独立进度文件 [`Float8/PROGRESS.md`](./Float8/PROGRESS.md)（5,359 B）：锁定 `EI = 4.77×10¹¹ N·m²`、`8,520 t` + `-864.5 kN/段` 静配平（附 `9,225 t` 敏感性对照）、均质单段局部惯量、Fig. 14 全截面弯矩对标（`29.28 MN·m/m`）及完整 9 站 `L/8` 测点。
 - 清除了 `12-12` 试跑残留（此前 `v3` `3.75 m` 网格高频阻尼转负、`v4` `2.10/2.20 rad/s` 转负且缺 `0.5851 rad/s`），通过 [`Float8/gen_megafloat_8body_dat.py`](./Float8/gen_megafloat_8body_dat.py) 重新生成并静态验证定版 [`Float8/megafloat_8body.dat`](./Float8/megafloat_8body.dat)（`1.50 m` 网格、`17,558` 节点、`8,480` `DIFF`、`40` 频点 `0.0500–2.0000 rad/s`、`SHA-256: f6126a59…`），同步更新 `FILES.md`（159 → 162 条目）并待 Windows 端重跑 AQWA。主课题阶段 0–5 状态不变。
+
+## 2026-12-14（续）：`Float8/` 升级 `v3.1` 纯平板基准，AQWA 阶段 1b 验收通过并就绪 BEMIO 脚本
+
+- 任务书升级至 `v3.0/v3.1`：彻底回归 Yago & Endo (1996) 纯平板淡水水槽自然平衡口径，修正了 `v3.0` 文档误回退的 `3.75 m` 网格及 `9` 站 / `2+7` 模态计数。
+- AQWA 实跑产出 [`Float8/MEGAFLOAT_8BODY.MES`](./Float8/MEGAFLOAT_8BODY.MES)（0 真实报错）与 [`Float8/megafloat_8body.AH1`](./Float8/megafloat_8body.AH1)（2,899,252 B，`40/40` 频点 `B33_tot > 0`、`A` 不对称 `≤0.36%`、`V4/V5` 插值上界 `≤0.049%`），阶段 1b 正式通过关门；新建 [`Float8/bemio_megafloat_8body.m`](./Float8/bemio_megafloat_8body.m)（需与 Windows 端 `.LIS` 同目录运行），同步更新 [`Float8/PROGRESS.md`](./Float8/PROGRESS.md) 与 `FILES.md`（162 → 165 条目）。主课题阶段 0–5 状态不变。
