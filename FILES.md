@@ -230,6 +230,7 @@
 | `Float8/wecSimInputFile_float8.m` | **Float8 参数化 WEC-Sim 输入文件（2026-12-15 新增，5,658 B，SHA-256 `e23a1929…`）**：由 `float8_case_cfg.mat` 切换 `FW/SW`、`A/B1/B2/C` 位置、`Ky1` 开关、`Revolute` 局部 Z 轴对齐与 4 项 `initial position` 红线 |
 | `Float8/run_float8_matrix.m` | **Float8 Stage 3–4 批处理主控脚本（2026-12-15 更新，15,714 B，SHA-256 `4f72737e…`）**：依次执行 `.h5` vs `.AH1` 激励力（含 `calcWaveNumber` 精确逆变换）与 `K33` 复核、`V0_Still` 门控（`\|Heave\|<0.1 mm`）与全 `16` 组规则波算例矩阵，结束自动调用后处理 |
 | `Float8/postprocess_float8.m` | **Float8 Stage 5 提取与出图脚本（2026-12-15 新增，14,351 B，SHA-256 `ed8053fb…`）**：整周期谐波拟合提取 8 体心与 9 站 `L/8` 垂向 RAO、7 铰双尺度弯矩（`MN·m/m` & `kgf·m/cm`）、本构与等效性检验并生成 4 张高清图 |
+| `Float8/diag_float8_v1_blowup.m` | **Float8 `V1_WL02_A` 发散诊断脚本（2026-12-15 新增，12,537 B，SHA-256 `91897b4e…`）**：单次 30 s 运行同时排查 `48×48` `M+A_∞` 正定性 / `b2b` 加速反馈谱半径、Simscape Solver Configuration 及 6 组 `2.5 s` 快速对照消融（`ode4`/`ode23t`/`dt=5e-5`/`b2b=0`/阻尼/刚度），并输出 `diag_float8_v1_blowup_log.txt` |
 
 ## 结构整理（2026-11-13，旧路径 → 新路径）
 
