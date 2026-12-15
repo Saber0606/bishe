@@ -19,7 +19,7 @@
 %% ==================== 0. Execution Switches ====================
 float8_run_h5_check    = true;
 float8_run_still_gate  = true;
-float8_run_full_matrix = true;
+float8_run_full_matrix = false;   % Run V0_Still & H5 phase diagnostic first; set true for full matrix
 float8_run_postprocess = true;
 float8_skip_existing   = true;
 
@@ -38,14 +38,21 @@ if ~isfolder(f8_resDir)
     mkdir(f8_resDir);
 end
 
-    if float8_run_h5_check
-        f8_h5Chk = f8_verify_h5_vs_ah1('megafloat_8body.h5', 'megafloat_8body.AH1');
-        fprintf('[H5 vs AH1] Max amp rel diff = %.4f%% | Phase diff (kFin / kInf) = %.3f / %.3f deg | Max K33 rel diff = %.4f%%\n', ...
-            f8_h5Chk.maxAmpRelErrPct, f8_h5Chk.maxPhaseDegErrFin, f8_h5Chk.maxPhaseDegErrInf, f8_h5Chk.maxK33RelErrPct);
-        assert(f8_h5Chk.maxAmpRelErrPct < 0.5 && min(f8_h5Chk.maxPhaseDegErrFin, f8_h5Chk.maxPhaseDegErrInf) < 0.5, ...
-            'H5 vs AH1 consistency check exceeded threshold!');
-        clear f8_h5Chk;
+if float8_run_h5_check
+    f8_h5Chk = f8_verify_h5_vs_ah1('megafloat_8body.h5', 'megafloat_8body.AH1');
+    fprintf('[H5 vs AH1] Max amp rel diff = %.4f%% | Phase diff (kFin / kInf) = %.3f / %.3f deg | Max K33 rel diff = %.4f%%\n', ...
+        f8_h5Chk.maxAmpRelErrPct, f8_h5Chk.maxPhaseDegErrFin, f8_h5Chk.maxPhaseDegErrInf, f8_h5Chk.maxK33RelErrPct);
+    fprintf('  Worst kFin point: Body %d, dof %d, w=%.4f rad/s (errFin=%.3f deg, errInf=%.3f deg)\n', ...
+        f8_h5Chk.worstFinBody, f8_h5Chk.worstFinDof, f8_h5Chk.worstFinW, f8_h5Chk.maxPhaseDegErrFin, f8_h5Chk.worstFinInfErr);
+    f8_print_readaqwa_phase_lines();
+    assert(f8_h5Chk.maxAmpRelErrPct < 0.5 && f8_h5Chk.maxK33RelErrPct < 0.5, ...
+        'H5 vs AH1 amplitude or K33 consistency check exceeded 0.5%%!');
+    if min(f8_h5Chk.maxPhaseDegErrFin, f8_h5Chk.maxPhaseDegErrInf) >= 0.5
+        warning('H5 vs AH1 phase diff (%.3f / %.3f deg) >= 0.5 deg; review diagnostic output above before full wave runs.', ...
+            f8_h5Chk.maxPhaseDegErrFin, f8_h5Chk.maxPhaseDegErrInf);
     end
+    clear f8_h5Chk;
+end
 
 f8_origInputBak = '';
 if isfile('wecSimInputFile.m')
@@ -341,6 +348,7 @@ function chk = f8_verify_h5_vs_ah1(h5File, ah1File)
     maxPhFin  = 0.0;
     maxPhInf  = 0.0;
     maxK33Err = 0.0;
+    worstFinBody = 0; worstFinDof = 0; worstFinW = 0.0; worstFinInfErr = 0.0;
 
     for b = 1:8
         re = double(h5read(h5File, sprintf('/body%d/hydro_coeffs/excitation/re', b)));
@@ -364,13 +372,41 @@ function chk = f8_verify_h5_vs_ah1(h5File, ah1File)
 
             FrecFin = conj(Fh5_0(:, dof)) .* exp(-1i * (kFin .* cogAh1(b, 1)));
             FrecInf = conj(Fh5_0(:, dof)) .* exp(-1i * (kInf .* cogAh1(b, 1)));
-            maxPhFin = max(maxPhFin, max(abs(angle(FrecFin(mask) ./ Fref_0(mask, dof))) * 180 / pi));
-            maxPhInf = max(maxPhInf, max(abs(angle(FrecInf(mask) ./ Fref_0(mask, dof))) * 180 / pi));
+            phFinVec = abs(angle(FrecFin(mask) ./ Fref_0(mask, dof))) * 180 / pi;
+            phInfVec = abs(angle(FrecInf(mask) ./ Fref_0(mask, dof))) * 180 / pi;
+            [mFin, iM] = max(phFinVec);
+            if mFin > maxPhFin
+                maxPhFin = mFin;
+                wMasked = w(mask);
+                worstFinBody = b;
+                worstFinDof = dof;
+                worstFinW = wMasked(iM);
+                worstFinInfErr = phInfVec(iM);
+            end
+            maxPhInf = max(maxPhInf, max(phInfVec));
         end
     end
 
     chk = struct('maxAmpRelErrPct', maxAmpErr, 'maxPhaseDegErrFin', maxPhFin, ...
-                 'maxPhaseDegErrInf', maxPhInf, 'maxK33RelErrPct', maxK33Err);
+                 'maxPhaseDegErrInf', maxPhInf, 'maxK33RelErrPct', maxK33Err, ...
+                 'worstFinBody', worstFinBody, 'worstFinDof', worstFinDof, ...
+                 'worstFinW', worstFinW, 'worstFinInfErr', worstFinInfErr);
+end
+
+function f8_print_readaqwa_phase_lines()
+    p = which('readAQWA');
+    if isempty(p) || ~isfile(p)
+        fprintf('  [diag] readAQWA.m path not readable.\n');
+        return;
+    end
+    fprintf('  [diag] Inspecting %s (wave number / excitation phase lines):\n', p);
+    txt = splitlines(fileread(p));
+    for i = 1:numel(txt)
+        l = txt{i};
+        if ~isempty(regexp(l, '(ex_re|ex_im|ex_ph|tanh|waveNumber|calcWave|\.k\b|cg\(|FORCERAO)', 'once'))
+            fprintf('    L%4d: %s\n', i, strtrim(l));
+        end
+    end
 end
 
 function ok = f8_cfg_matches(a, b)

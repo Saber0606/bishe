@@ -228,7 +228,7 @@
 | `Float8/megafloat_8body_hydro.mat` | **Float8 BEMIO `hydro` 结构体归档（2026-12-15 产出，17,611,689 B，SHA-256 `20a5fa8d…`）**：含 `readAQWA` + `radiationIRF` + `excitationIRF` 全部中间数据 |
 | `Float8/build_SModel_megafloat8.m` | **Float8 Stage 3 Simulink 建模脚本（2026-12-15 新增，16,411 B，SHA-256 `81feb43c…`）**：生成 `SModel_megafloat8_gimbal.slx`（7×`Gimbal Joint` 供 A/B1/B2/A_SW 共用）与 `SModel_megafloat8_revolute.slx`（7×`Revolute Joint` 供 C 组等价核验），含水平弱软簧 `Constraint8` 与 `flexAngle1..7_out` |
 | `Float8/wecSimInputFile_float8.m` | **Float8 参数化 WEC-Sim 输入文件（2026-12-15 新增，5,658 B，SHA-256 `e23a1929…`）**：由 `float8_case_cfg.mat` 切换 `FW/SW`、`A/B1/B2/C` 位置、`Ky1` 开关、`Revolute` 局部 Z 轴对齐与 4 项 `initial position` 红线 |
-| `Float8/run_float8_matrix.m` | **Float8 Stage 3–4 批处理主控脚本（2026-12-15 新增，15,160 B，SHA-256 `fd999806…`）**：依次执行 `.h5` vs `.AH1` 激励力复核、`V0_Still` 门控（`\|Heave\|<0.1 mm`）与全 `16` 组规则波算例矩阵，结束自动调用后处理 |
+| `Float8/run_float8_matrix.m` | **Float8 Stage 3–4 批处理主控脚本（2026-12-15 更新，16,823 B，SHA-256 `55919544…`）**：依次执行 `.h5` vs `.AH1` 激励力幅相与 `readAQWA` 诊断核查、`V0_Still` 门控（`\|Heave\|<0.1 mm`）与全 `16` 组规则波算例矩阵，结束自动调用后处理 |
 | `Float8/postprocess_float8.m` | **Float8 Stage 5 提取与出图脚本（2026-12-15 新增，14,351 B，SHA-256 `ed8053fb…`）**：整周期谐波拟合提取 8 体心与 9 站 `L/8` 垂向 RAO、7 铰双尺度弯矩（`MN·m/m` & `kgf·m/cm`）、本构与等效性检验并生成 4 张高清图 |
 
 ## 结构整理（2026-11-13，旧路径 → 新路径）
