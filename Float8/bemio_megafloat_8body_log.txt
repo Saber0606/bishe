@@ -1,0 +1,27 @@
+=== Float8 Stage 2 BEMIO: megafloat_8body.h5 ===
+Run started: 2026-12-15 11:12:15
+MATLAB: 25.1.0.2973910 (R2025a) Update 1
+Working dir: E:\S\科研\毕设\model\Float8
+Inputs: megafloat_8body.AH1 (2899252 B) / MEGAFLOAT_8BODY.LIS (15010676 B)
+Reading AQWA output file...
+readAQWA done in 16.6 s.
+Nb = 8, Total DOF = 48, Freqs = 40 [0.0500 .. 2.0000 rad/s], Headings = 5
+BEM source metadata: rho = 1025.000 kg/m^3, g = 9.81000 m/s^2, h = 58.50 m
+Checkpoint saved: megafloat_8body_hydro_after_read.mat
+Calculating radiation IRFs...
+radiationIRF done in 24.3 s.
+Calculating excitation IRFs...
+excitationIRF done in 3.6 s.
+Saved hydro struct: megafloat_8body_hydro.mat
+Writing data in h5 format...
+writeBEMIOH5 done in 16.3 s.
+Created megafloat_8body.h5 (25346588 bytes).
+H5 /simulation_parameters: rho = 1025.000, g = 9.81000
+Body 1: Vo=1125.00 m^3, cg=[-131.250 0.000 0.000], cb=[-131.250 0.000 -0.250], K33_FW=2.2065e+07 N/m
+  Body 1 FW K44=6.6168e+09, K55=2.5830e+09 N*m/rad (SW K33=2.2624e+07 N/m)
+Body 8: Vo=1125.00 m^3, cg=[131.250 0.000 0.000], cb=[131.250 0.000 -0.250], K33_FW=2.2065e+07 N/m
+  Body 8 FW K44=6.6168e+09, K55=2.5830e+09 N*m/rad (SW K33=2.2624e+07 N/m)
+Total disp_vol = 9000.00 m^3 (expected 9000.00), Total FW K33 = 1.7652e+08 N/m
+H5 Ainf 48x48 sym error = 1.553e-03, total heave A33_inf/rho = 1.6729e+05 m^3 (FW: 1.6729e+08 kg)
+Radiation IRF tail (t >= 80 s) / peak = 9.3845e+03 / 1.8293e+06 = 0.513%
+=== DONE. Return megafloat_8body.h5 + bemio_megafloat_8body_log.txt to Float8/ for Stage 2 verification. ===

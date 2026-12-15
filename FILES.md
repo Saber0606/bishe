@@ -1,6 +1,6 @@
 # 文件清单
 
-仓库按阶段编号组织（结构图见 `README.md` 的「仓库结构」一节）。本表按当前路径登记仓库文件树内的全部 165 个条目（含 3 个待网页上传的 16 体二进制文件；对应实际 195 个受跟踪文件，含同组 `.docx/.pdf` 及补盖 `.dat/.AH1` 合并登记行），另有 3 组大文件以 Release 附件存放（见文末）。
+仓库按阶段编号组织（结构图见 `README.md` 的「仓库结构」一节）。本表按当前路径登记仓库文件树内的全部 172 个条目（含 3 个待网页上传的 16 体二进制文件；对应实际 202 个受跟踪文件，含同组 `.docx/.pdf` 及补盖 `.dat/.AH1` 合并登记行），另有 3 组大文件以 Release 附件存放（见文末）。
 
 入仓通道说明（2026-11-13 起，Saber 定：毕设相关文件一律入仓）：文本文件走连接器快照推送；二进制文件 ≤25 MB 走 GitHub 网页上传；超过 25 MB 的走 Release 附件。原先因文本通道限制未入仓的二进制文件已于 2026-11-13 全部补齐。
 
@@ -216,13 +216,20 @@
 | 仓库路径 | 来源 / 说明 |
 |---|---|
 | `Float8/Mega-Float 8体分段平板水弹性与铰链位置对照验证任务计划书.md` | **外部基准验证任务计划书（现行版 `v3.1`，2026-12-14 下午定版，19,528 B，SHA-256 `a4518a5b…`）**：回归 Yago & Endo (1996) 纯平板淡水水槽自然平衡基准（`ρ=1,000`、`9,000 t`、`EI=4.835×10¹¹`、Fig. 12/14 双指标与 `28.57 MN·m/m`），修正 `v3.0` 残留的 `3.75 m` 网格回退、`9` 站 `L/8` 测点（含 `±150 m`）及 `2+7` 模态计数，并锁定共用 `.h5` 复用方案 |
-| `Float8/PROGRESS.md` | **Float8 独立进度记录（2026-12-14 更新，6,273 B，SHA-256 `26f10ec9…`）**：同步记录阶段 1b AQWA 验收关门、阶段 2 BEMIO 脚本就绪与 `v3.1` 口径切换状态 |
+| `Float8/PROGRESS.md` | **Float8 独立进度记录（2026-12-15 更新，7,784 B，SHA-256 `c38aa4d2…`）**：同步记录阶段 2 BEMIO 关门结果与阶段 3–5 全套 WEC-Sim 建模/批处理/后处理脚本就绪状态 |
 | `Float8/1996_341.pdf` | **Yago & Endo (1996) 原文 PDF（2026-12-14 入仓，1,678,430 B，12 页，SHA-256 `40ca4f9e…`）**：*浅喫水箱形浮体の波浪中弾性応答について—大型模型による水槽試験—*（日本造船学会論文集 Vol. 180, pp. 341–352），Mega-Float 300×60×2 m（1/30.77 VL10 模型）位移 Fig. 12 与实测弯矩 Fig. 14 原始实验出处 |
 | `Float8/gen_megafloat_8body_dat.py` | **Mega-Float 8 体 AQWA 输入生成脚本（2026-12-14，11,325 B，SHA-256 `e20e0645…`）**：程序化生成 `1.50×1.50 m` 均匀网格、8 体独立节点集、`02PMAS` 与 `06FDR1..8`（`40` 频点 `0.05–2.00 rad/s`）的 80 列 ASCII `.dat` |
 | `Float8/megafloat_8body.dat` | **Mega-Float 8 体 HYDI 定版输入 Deck（2026-12-14 重生成并实跑，2,277,248 B，34,691 行，SHA-256 `f6126a59…`）**：300×60×2 m（吃水 0.50 m）等分 8 段、`1.50 m` 均匀精网格（`17,558` 节点、`8,480` `DIFF`、`8,480` `DRY`、`8` `PMAS`；`SharedNodes=0`、`BadNormals=0`）、`40` 频点 `0.0500–2.0000 rad/s`（含 `0.5851 / 0.7148 / 1.0134 / 1.4334`） |
 | `Float8/MEGAFLOAT_8BODY.MES` | **Mega-Float 8 体 AQWA 实跑日志（2026-12-14 12:16 产出，180,482 B，2,954 行，SHA-256 `33e5f3ab…`）**：真实 `ERROR/FATAL = 0`；含预期 `2` 处 Rule #1（`GOON` 忽略）、`2` 处外体切口 `0.67%` 静力不平衡与 `588` 条开口边界提示 |
 | `Float8/megafloat_8body.AH1` | **Mega-Float 8 体 AQWA 实跑水动力输出（2026-12-14 12:16 产出，2,899,252 B，SHA-256 `4b25e2d7…`）**：`40/40` 频点（`0.05–2.00 rad/s`）`B33_tot > 0`、`A` 不对称 `≤0.36%`、`B(ω≥0.20)` 不对称 `≤1.64%`、8 体静水 `K33/K44/K55` 全闭合、`V4/V5` 插值误差上界 `≤0.049%`；通过 BEMIO 归一化共用至 `v3.1` 淡水主基准与海水对照 |
 | `Float8/bemio_megafloat_8body.m` | **Float8 Stage 2 BEMIO 转换与校验脚本（2026-12-14 新增，8,422 B，SHA-256 `e38eb5f9…`）**：读取 `.AH1` + `.LIS` 全 `40` 频点并计算辐射/激励 IRF，写出 `megafloat_8body.h5` 后直接回读校验排水体积 `9,000 m³`、淡水 `K33 = 2.2065×10⁷ N/m`、`48×48` `A_∞` 对称度与 IRF 尾端收敛比 |
+| `Float8/bemio_megafloat_8body_log.txt` | **Float8 Stage 2 BEMIO 实跑日志（2026-12-15 11:12 产出，1,532 B，SHA-256 `f7f96177…`）**：MATLAB R2025a Update 1 运行实录（`readAQWA` 16.6s / `radIRF` 24.3s / `excIRF` 3.6s / `writeH5` 16.3s），验证 `9,000.00 m³`、`K33_FW = 2.2065e7`、`A_∞` 对称误差 `1.553e-3` 与 IRF 尾端峰比 `0.513%` |
+| `Float8/megafloat_8body.h5` | **Float8 WEC-Sim 水动力数据库（2026-12-15 产出，25,346,588 B，SHA-256 `4140fd7b…`）**：8 体 48 自由度全耦合 HDF5 文件（40 频点 `0.05–2.00 rad/s`、5 浪向、100 s IRF），按 `ρ=1025, g=9.81` 归一化存储，同时支持 `v3.1` 淡水（`1000, 9.80665`）与海水（`1025, 9.81`）仿真 |
+| `Float8/megafloat_8body_hydro.mat` | **Float8 BEMIO `hydro` 结构体归档（2026-12-15 产出，17,611,689 B，SHA-256 `20a5fa8d…`）**：含 `readAQWA` + `radiationIRF` + `excitationIRF` 全部中间数据 |
+| `Float8/build_SModel_megafloat8.m` | **Float8 Stage 3 Simulink 建模脚本（2026-12-15 新增，16,411 B，SHA-256 `81feb43c…`）**：生成 `SModel_megafloat8_gimbal.slx`（7×`Gimbal Joint` 供 A/B1/B2/A_SW 共用）与 `SModel_megafloat8_revolute.slx`（7×`Revolute Joint` 供 C 组等价核验），含水平弱软簧 `Constraint8` 与 `flexAngle1..7_out` |
+| `Float8/wecSimInputFile_float8.m` | **Float8 参数化 WEC-Sim 输入文件（2026-12-15 新增，5,658 B，SHA-256 `e23a1929…`）**：由 `float8_case_cfg.mat` 切换 `FW/SW`、`A/B1/B2/C` 位置、`Ky1` 开关、`Revolute` 局部 Z 轴对齐与 4 项 `initial position` 红线 |
+| `Float8/run_float8_matrix.m` | **Float8 Stage 3–4 批处理主控脚本（2026-12-15 新增，15,160 B，SHA-256 `fd999806…`）**：依次执行 `.h5` vs `.AH1` 激励力复核、`V0_Still` 门控（`\|Heave\|<0.1 mm`）与全 `16` 组规则波算例矩阵，结束自动调用后处理 |
+| `Float8/postprocess_float8.m` | **Float8 Stage 5 提取与出图脚本（2026-12-15 新增，14,351 B，SHA-256 `ed8053fb…`）**：整周期谐波拟合提取 8 体心与 9 站 `L/8` 垂向 RAO、7 铰双尺度弯矩（`MN·m/m` & `kgf·m/cm`）、本构与等效性检验并生成 4 张高清图 |
 
 ## 结构整理（2026-11-13，旧路径 → 新路径）
 

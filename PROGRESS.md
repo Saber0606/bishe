@@ -400,3 +400,8 @@
 
 - 任务书升级至 `v3.0/v3.1`：彻底回归 Yago & Endo (1996) 纯平板淡水水槽自然平衡口径，修正了 `v3.0` 文档误回退的 `3.75 m` 网格及 `9` 站 / `2+7` 模态计数。
 - AQWA 实跑产出 [`Float8/MEGAFLOAT_8BODY.MES`](./Float8/MEGAFLOAT_8BODY.MES)（0 真实报错）与 [`Float8/megafloat_8body.AH1`](./Float8/megafloat_8body.AH1)（2,899,252 B，`40/40` 频点 `B33_tot > 0`、`A` 不对称 `≤0.36%`、`V4/V5` 插值上界 `≤0.049%`），阶段 1b 正式通过关门；新建 [`Float8/bemio_megafloat_8body.m`](./Float8/bemio_megafloat_8body.m)（需与 Windows 端 `.LIS` 同目录运行），同步更新 [`Float8/PROGRESS.md`](./Float8/PROGRESS.md) 与 `FILES.md`（162 → 165 条目）。主课题阶段 0–5 状态不变。
+
+## 2026-12-15：`Float8/` BEMIO 阶段 2 关门，并就绪 Stage 3–5 全套 WEC-Sim 建模/批处理/后处理脚本
+
+- Windows MATLAB R2025a 运行 [`Float8/bemio_megafloat_8body.m`](./Float8/bemio_megafloat_8body.m) 一次通过，产出 [`Float8/megafloat_8body.h5`](./Float8/megafloat_8body.h5)（`25,346,588 B`）、[`Float8/megafloat_8body_hydro.mat`](./Float8/megafloat_8body_hydro.mat)（`17,611,689 B`）与 [`Float8/bemio_megafloat_8body_log.txt`](./Float8/bemio_megafloat_8body_log.txt)：验证总排水 `9,000.00 m³`、淡水 `K33 = 2.2065×10⁷ N/m`、`A_∞` 对称误差 `1.553e-3`、`t≥80s` 辐射 IRF 残余峰比 `0.513%`，阶段 2 正式关门。
+- 编写并同步入仓 Stage 3–5 全套 MATLAB 脚本（[`build_SModel_megafloat8.m`](./Float8/build_SModel_megafloat8.m)、[`wecSimInputFile_float8.m`](./Float8/wecSimInputFile_float8.m)、[`run_float8_matrix.m`](./Float8/run_float8_matrix.m)、[`postprocess_float8.m`](./Float8/postprocess_float8.m)），更新 [`Float8/PROGRESS.md`](./Float8/PROGRESS.md) 与 `FILES.md`（165 → 172 条目），待 Windows MATLAB 开跑 `build_SModel_megafloat8` 与 `run_float8_matrix`。主课题阶段 0–5 状态不变。
