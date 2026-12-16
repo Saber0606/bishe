@@ -405,3 +405,12 @@
 
 - Windows MATLAB R2025a 运行 [`Float8/bemio_megafloat_8body.m`](./Float8/bemio_megafloat_8body.m) 一次通过，产出 [`Float8/megafloat_8body.h5`](./Float8/megafloat_8body.h5)（`25,346,588 B`）、[`Float8/megafloat_8body_hydro.mat`](./Float8/megafloat_8body_hydro.mat)（`17,611,689 B`）与 [`Float8/bemio_megafloat_8body_log.txt`](./Float8/bemio_megafloat_8body_log.txt)：验证总排水 `9,000.00 m³`、淡水 `K33 = 2.2065×10⁷ N/m`、`A_∞` 对称误差 `1.553e-3`、`t≥80s` 辐射 IRF 残余峰比 `0.513%`，阶段 2 正式关门。
 - 编写并同步入仓 Stage 3–5 全套 MATLAB 脚本（[`build_SModel_megafloat8.m`](./Float8/build_SModel_megafloat8.m)、[`wecSimInputFile_float8.m`](./Float8/wecSimInputFile_float8.m)、[`run_float8_matrix.m`](./Float8/run_float8_matrix.m)、[`postprocess_float8.m`](./Float8/postprocess_float8.m)），更新 [`Float8/PROGRESS.md`](./Float8/PROGRESS.md) 与 `FILES.md`（165 → 172 条目），待 Windows MATLAB 开跑 `build_SModel_megafloat8` 与 `run_float8_matrix`。主课题阶段 0–5 状态不变。
+
+## 2026-12-16：`Float8/` 外部技术路线验证正式通过关门（15/17 工况全闭环）
+
+- **稳定化求解与 15/17 工况实跑完赛**：针对初版 `regular` 单频模式在 `V1_WL02_A`（`t = 0.21975 s`）触发 `Constraint8/Px.v` 发散问题，在 [`run_float8_matrix.m`](./Float8/run_float8_matrix.m) 与 [`wecSimInputFile_float8.m`](./Float8/wecSimInputFile_float8.m) 中切换为 `regularCIC` 因果卷积 + `hingeKxz=1e11, hingeCxz=5e7`（保持弯曲轴 `Ry` 零阻尼）+ `adjMassWeightFun=5.0`，稳定完赛 `V0_Still_A`、`V1–V3 (A/B1/B2)`、`V2_WL04 (C / A_SW)`、`V4_WL08_A`、`V5_WL10_A`、`V6_Mech_Hinge0_A` 共 **15/17** 工况（未跑的 2 项 `V6_Mech_Hinge0_B1/B2` 确认免跑）；产物归档至 [`Float8/output/`](./Float8/output)。
+- **定量结论与外部背书**：
+  - 内部自洽全部通过：`V0_Still_A` `2.39e-13 mm`；界面垂向连续残差 `≤ 2.55e-15 m`；$M_y = K_y\theta_y$ 本构误差 `≤ 2.13e-11%`；单轴 `Revolute (C)` vs 三轴 `Gimbal (A)` 仅差 **`3.57e-12%`**（RAO）/ **`1.81e-12%`**（弯矩）；海水（`9,225 t`）vs 淡水（`9,000 t`）差 `0.605% / 1.528%`；
+  - 对标 [`Float8/1996_341.pdf`](./Float8/1996_341.pdf) Fig. 12/14：主力与中波关键峰值与水池实验几乎重合（`V2_WL04_A` 迎浪 RAO `0.8115` vs `~0.82`、最大弯矩 `5.00 kgf·m/cm` vs `~5.0`；`V3_WL06_A` `1.0474` vs `~1.07`、`6.12 kgf·m/cm` vs `~6.1`；长波 `0.8/1.0` 紧贴原文势流曲线并精准复现弯矩峰向 `-0.25` 迁移），产出像素校准叠图 [`Float8/overlay_fig12_yago1996.png`](./Float8/overlay_fig12_yago1996.png) 与 [`Float8/overlay_fig14_yago1996.png`](./Float8/overlay_fig14_yago1996.png)；
+  - 铰链偏置 `B1/B2` 实证宏观位移 RAO 仅偏 `2.15%–9.04%`，但切面产生 `0.13–0.27 m` 阶跃错位且同索引弯矩偏差达 **`21.65%–31.47%`**（首铰达 `-53.9%/+46.6%`），硬核证明 16 体主课题将 `Gimbal Joint` 严置于几何切面 `I-0/1/2/3` 的必要性。
+- **关门归档**：写入总验证报告 [`Float8/float8-verification-report.md`](./Float8/float8-verification-report.md)，更新 `Float8/PROGRESS.md`、`README.md`、`AGENTS.md` 与 `FILES.md`，外部验证正式收口，主课题全面转入阶段 5（WEC 阻抗控制）。

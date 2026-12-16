@@ -26,13 +26,15 @@ cfg.dt            = 0.0005;
 cfg.dtOut         = 0.01;
 cfg.cicDt         = 0.1;
 cfg.cicEndTime    = 80.0;
-cfg.waveType      = 'regular';         % 'noWaveCIC' | 'regular'
+cfg.waveType      = 'regularCIC';      % 'noWaveCIC' | 'regular' | 'regularCIC'
 cfg.waveAmp       = 1.0;               % Wave amplitude A [m] -> waves.height = 2*A
 cfg.wavePeriod    = 8.79;              % [s]
 cfg.waveDir       = 0.0;               % [deg]
 cfg.hinge1Ky      = 4.835e11 / 37.5;   % 1.289333e10 N*m/rad (0 for V6_Mech_Hinge0)
 cfg.hingeRestKy   = 4.835e11 / 37.5;
-cfg.hingeKxz      = 1.0e12;            % Lock roll/yaw [N*m/rad]
+cfg.hingeKxz      = 1.0e11;            % Lock roll/yaw [N*m/rad] (still ~8x Ky, avoids 1e12 penalty stiffness)
+cfg.hingeCxz      = 5.0e7;             % Numerical damping on locked Rx/Rz ONLY [N*m*s/rad] (Ry stays strictly 0)
+cfg.adjMassWeightFun = 1.0;            % Optimal for shallow-draft plate (A33/M~20, A11=0; default 2.0 causes 98.3% surge cancellation)
 cfg.horizK        = [5.0e4, 5.0e4, 5.0e6]; % Soft horizontal restraint (Px, Py, Rz)
 cfg.horizC        = [5.0e4, 5.0e4, 5.0e6]; % Weak horizontal damping
 
@@ -66,6 +68,8 @@ hingeK = zeros(7, 3);
 hingeC = zeros(7, 3);
 hingeK(:, 1) = cfg.hingeKxz;
 hingeK(:, 3) = cfg.hingeKxz;
+hingeC(:, 1) = cfg.hingeCxz;
+hingeC(:, 3) = cfg.hingeCxz;  % Ry (col 2) remains strictly 0 (undamped physical bending)
 hingeK(1, 2) = cfg.hinge1Ky;
 hingeK(2:7, 2) = cfg.hingeRestKy;
 horizSpringK = cfg.horizK;
@@ -94,6 +98,9 @@ simu.domainSize       = 400;
 simu.cicDt            = cfg.cicDt;
 simu.cicEndTime       = cfg.cicEndTime;
 simu.b2b              = 1;
+if isprop(simu, 'adjMassWeightFun')
+    simu.adjMassWeightFun = cfg.adjMassWeightFun;
+end
 simu.saveWorkspace    = 0;
 
 %% 4. Wave class (Note: WEC-Sim waves.height = wave height H = 2 * amplitude A)
@@ -104,7 +111,7 @@ switch cfg.waveType
         waves.direction = cfg.waveDir;
     case 'noWaveCIC'
         % Still-water with radiation convolution enabled (V0_Still zero-drift check)
-    case 'regular'
+    case {'regular', 'regularCIC'}
         waves.height    = 2.0 * cfg.waveAmp;
         waves.period    = cfg.wavePeriod;
         waves.direction = cfg.waveDir;
@@ -119,6 +126,9 @@ for i = 1:8
     body(i).inertia              = IsegDiag;
     body(i).inertiaProducts      = [0, 0, 0];
     body(i).initial.displacement = [0, 0, 0];
+    if isprop(body(i), 'adjMassFactor')
+        body(i).adjMassFactor = cfg.adjMassWeightFun;
+    end
 end
 
 %% 6. Constraint class (Constraint1..7 hinges + Constraint8 floating ground)

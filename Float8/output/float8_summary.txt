@@ -1,0 +1,19 @@
+=== Float8 Post-Processing Summary (2026-12-15 13:39:58) ===
+[V0_Still_A] Max|Heave|=0.0000 mm | Max|My|=0.0000 N*m | C8_vert=0.00e+00
+[V1_WL02_A] T=6.20s (8T) | BowEdge RAO=0.4791 | Mid RAO=0.1434 | MaxMy=81.27 MNm/m (2.84 kgm/cm) | ContMax=3.68e-16 m | ConstErr=0.000% | C8=0.00e+00
+[V1_WL02_B1] T=6.20s (8T) | BowEdge RAO=0.4500 | Mid RAO=0.1634 | MaxMy=88.90 MNm/m (3.11 kgm/cm) | ContMax=1.30e-01 m | ConstErr=0.000% | C8=0.00e+00
+[V1_WL02_B2] T=6.20s (8T) | BowEdge RAO=0.4903 | Mid RAO=0.1400 | MaxMy=102.85 MNm/m (3.60 kgm/cm) | ContMax=1.50e-01 m | ConstErr=0.000% | C8=0.00e+00
+[V2_WL04_A] T=8.79s (6T) | BowEdge RAO=0.8115 | Mid RAO=0.2060 | MaxMy=142.91 MNm/m (5.00 kgm/cm) | ContMax=5.55e-16 m | ConstErr=0.000% | C8=0.00e+00
+[V2_WL04_A_SW] T=8.79s (6T) | BowEdge RAO=0.8164 | Mid RAO=0.2071 | MaxMy=145.09 MNm/m (5.08 kgm/cm) | ContMax=7.77e-16 m | ConstErr=0.000% | C8=0.00e+00
+[V2_WL04_B1] T=8.79s (6T) | BowEdge RAO=0.8081 | Mid RAO=0.2231 | MaxMy=147.82 MNm/m (5.17 kgm/cm) | ContMax=2.16e-01 m | ConstErr=0.000% | C8=0.00e+00
+[V2_WL04_B2] T=8.79s (6T) | BowEdge RAO=0.8256 | Mid RAO=0.1906 | MaxMy=141.62 MNm/m (4.96 kgm/cm) | ContMax=2.07e-01 m | ConstErr=0.000% | C8=0.00e+00
+[V2_WL04_C] T=8.79s (6T) | BowEdge RAO=0.8115 | Mid RAO=0.2060 | MaxMy=142.91 MNm/m (5.00 kgm/cm) | ContMax=6.25e-16 m | ConstErr=0.000% | C8=0.00e+00
+[V3_WL06_A] T=10.74s (5T) | BowEdge RAO=1.0474 | Mid RAO=0.3791 | MaxMy=174.76 MNm/m (6.12 kgm/cm) | ContMax=1.03e-15 m | ConstErr=0.000% | C8=0.00e+00
+[V3_WL06_B1] T=10.74s (5T) | BowEdge RAO=1.0368 | Mid RAO=0.4116 | MaxMy=184.17 MNm/m (6.45 kgm/cm) | ContMax=2.68e-01 m | ConstErr=0.000% | C8=0.00e+00
+[V3_WL06_B2] T=10.74s (5T) | BowEdge RAO=1.0514 | Mid RAO=0.4017 | MaxMy=181.94 MNm/m (6.37 kgm/cm) | ContMax=2.65e-01 m | ConstErr=0.000% | C8=0.00e+00
+[V4_WL08_A] T=12.40s (5T) | BowEdge RAO=1.0901 | Mid RAO=0.6389 | MaxMy=176.43 MNm/m (6.18 kgm/cm) | ContMax=1.55e-15 m | ConstErr=0.000% | C8=0.00e+00
+[V5_WL10_A] T=13.86s (5T) | BowEdge RAO=1.2037 | Mid RAO=0.7899 | MaxMy=168.30 MNm/m (5.89 kgm/cm) | ContMax=1.72e-15 m | ConstErr=0.000% | C8=0.00e+00
+[V6_Mech_Hinge0_A] T=8.79s (6T) | BowEdge RAO=1.7245 | Mid RAO=0.2485 | MaxMy=136.36 MNm/m (4.77 kgm/cm) | ContMax=2.55e-15 m | ConstErr=0.000% | C8=0.00e+00
+[Check Group C vs A @ V2_WL04] RAO MaxDiff = 0.0000% | My MaxDiff = 0.0000% (<0.5%)
+[Check Seawater vs Freshwater @ V2_WL04] RAO MaxDiff = 0.6051% (<1%) | My MaxDiff = 1.5279%
+[Check Location Sensitivity @ V2_WL04] B1 My MaxDev = 29.09% | B2 My MaxDev = 29.28%

@@ -1,6 +1,6 @@
 # 文件清单
 
-仓库按阶段编号组织（结构图见 `README.md` 的「仓库结构」一节）。本表按当前路径登记仓库文件树内的全部 172 个条目（含 3 个待网页上传的 16 体二进制文件；对应实际 202 个受跟踪文件，含同组 `.docx/.pdf` 及补盖 `.dat/.AH1` 合并登记行），另有 3 组大文件以 Release 附件存放（见文末）。
+仓库按阶段编号组织（结构图见 `README.md` 的「仓库结构」一节）。本表按当前路径登记仓库文件树内的全部 183 个条目（含 3 个待网页上传的 16 体二进制文件；对应实际 213 个受跟踪文件，含同组 `.docx/.pdf` 及补盖 `.dat/.AH1` 合并登记行），另有 3 组大文件以 Release 附件存放（见文末）。
 
 入仓通道说明（2026-11-13 起，Saber 定：毕设相关文件一律入仓）：文本文件走连接器快照推送；二进制文件 ≤25 MB 走 GitHub 网页上传；超过 25 MB 的走 Release 附件。原先因文本通道限制未入仓的二进制文件已于 2026-11-13 全部补齐。
 
@@ -216,7 +216,7 @@
 | 仓库路径 | 来源 / 说明 |
 |---|---|
 | `Float8/Mega-Float 8体分段平板水弹性与铰链位置对照验证任务计划书.md` | **外部基准验证任务计划书（现行版 `v3.1`，2026-12-14 下午定版，19,528 B，SHA-256 `a4518a5b…`）**：回归 Yago & Endo (1996) 纯平板淡水水槽自然平衡基准（`ρ=1,000`、`9,000 t`、`EI=4.835×10¹¹`、Fig. 12/14 双指标与 `28.57 MN·m/m`），修正 `v3.0` 残留的 `3.75 m` 网格回退、`9` 站 `L/8` 测点（含 `±150 m`）及 `2+7` 模态计数，并锁定共用 `.h5` 复用方案 |
-| `Float8/PROGRESS.md` | **Float8 独立进度记录（2026-12-15 更新，7,784 B，SHA-256 `c38aa4d2…`）**：同步记录阶段 2 BEMIO 关门结果与阶段 3–5 全套 WEC-Sim 建模/批处理/后处理脚本就绪状态 |
+| `Float8/PROGRESS.md` | **Float8 独立进度记录（2026-12-16 关门更新，8,528 B，SHA-256 `08f45fe8…`）**：同步记录 Stage 3–5 全链路稳定化通过、`15/17` 实跑汇总结项与转向主课题阶段 5 |
 | `Float8/1996_341.pdf` | **Yago & Endo (1996) 原文 PDF（2026-12-14 入仓，1,678,430 B，12 页，SHA-256 `40ca4f9e…`）**：*浅喫水箱形浮体の波浪中弾性応答について—大型模型による水槽試験—*（日本造船学会論文集 Vol. 180, pp. 341–352），Mega-Float 300×60×2 m（1/30.77 VL10 模型）位移 Fig. 12 与实测弯矩 Fig. 14 原始实验出处 |
 | `Float8/gen_megafloat_8body_dat.py` | **Mega-Float 8 体 AQWA 输入生成脚本（2026-12-14，11,325 B，SHA-256 `e20e0645…`）**：程序化生成 `1.50×1.50 m` 均匀网格、8 体独立节点集、`02PMAS` 与 `06FDR1..8`（`40` 频点 `0.05–2.00 rad/s`）的 80 列 ASCII `.dat` |
 | `Float8/megafloat_8body.dat` | **Mega-Float 8 体 HYDI 定版输入 Deck（2026-12-14 重生成并实跑，2,277,248 B，34,691 行，SHA-256 `f6126a59…`）**：300×60×2 m（吃水 0.50 m）等分 8 段、`1.50 m` 均匀精网格（`17,558` 节点、`8,480` `DIFF`、`8,480` `DRY`、`8` `PMAS`；`SharedNodes=0`、`BadNormals=0`）、`40` 频点 `0.0500–2.0000 rad/s`（含 `0.5851 / 0.7148 / 1.0134 / 1.4334`） |
@@ -227,10 +227,20 @@
 | `Float8/megafloat_8body.h5` | **Float8 WEC-Sim 水动力数据库（2026-12-15 产出，25,346,588 B，SHA-256 `4140fd7b…`）**：8 体 48 自由度全耦合 HDF5 文件（40 频点 `0.05–2.00 rad/s`、5 浪向、100 s IRF），按 `ρ=1025, g=9.81` 归一化存储，同时支持 `v3.1` 淡水（`1000, 9.80665`）与海水（`1025, 9.81`）仿真 |
 | `Float8/megafloat_8body_hydro.mat` | **Float8 BEMIO `hydro` 结构体归档（2026-12-15 产出，17,611,689 B，SHA-256 `20a5fa8d…`）**：含 `readAQWA` + `radiationIRF` + `excitationIRF` 全部中间数据 |
 | `Float8/build_SModel_megafloat8.m` | **Float8 Stage 3 Simulink 建模脚本（2026-12-15 新增，16,411 B，SHA-256 `81feb43c…`）**：生成 `SModel_megafloat8_gimbal.slx`（7×`Gimbal Joint` 供 A/B1/B2/A_SW 共用）与 `SModel_megafloat8_revolute.slx`（7×`Revolute Joint` 供 C 组等价核验），含水平弱软簧 `Constraint8` 与 `flexAngle1..7_out` |
-| `Float8/wecSimInputFile_float8.m` | **Float8 参数化 WEC-Sim 输入文件（2026-12-15 新增，5,658 B，SHA-256 `e23a1929…`）**：由 `float8_case_cfg.mat` 切换 `FW/SW`、`A/B1/B2/C` 位置、`Ky1` 开关、`Revolute` 局部 Z 轴对齐与 4 项 `initial position` 红线 |
-| `Float8/run_float8_matrix.m` | **Float8 Stage 3–4 批处理主控脚本（2026-12-15 更新，15,714 B，SHA-256 `4f72737e…`）**：依次执行 `.h5` vs `.AH1` 激励力（含 `calcWaveNumber` 精确逆变换）与 `K33` 复核、`V0_Still` 门控（`\|Heave\|<0.1 mm`）与全 `16` 组规则波算例矩阵，结束自动调用后处理 |
-| `Float8/postprocess_float8.m` | **Float8 Stage 5 提取与出图脚本（2026-12-15 新增，14,351 B，SHA-256 `ed8053fb…`）**：整周期谐波拟合提取 8 体心与 9 站 `L/8` 垂向 RAO、7 铰双尺度弯矩（`MN·m/m` & `kgf·m/cm`）、本构与等效性检验并生成 4 张高清图 |
-| `Float8/diag_float8_v1_blowup.m` | **Float8 `V1_WL02_A` 发散诊断脚本（2026-12-15 新增，12,537 B，SHA-256 `91897b4e…`）**：单次 30 s 运行同时排查 `48×48` `M+A_∞` 正定性 / `b2b` 加速反馈谱半径、Simscape Solver Configuration 及 6 组 `2.5 s` 快速对照消融（`ode4`/`ode23t`/`dt=5e-5`/`b2b=0`/阻尼/刚度），并输出 `diag_float8_v1_blowup_log.txt` |
+| `Float8/wecSimInputFile_float8.m` | **Float8 参数化 WEC-Sim 输入文件（2026-12-15 定版更新，6,296 B，SHA-256 `76d571a3…`）**：由 `float8_case_cfg.mat` 切换 `FW/SW`、`A/B1/B2/C` 位置、`Ky1` 开关、`Revolute` 局部 Z 轴对齐、4 项 `initial position` 红线，并支持 `regularCIC`、仅锁定轴 `hingeKxz=1e11 / hingeCxz=5e7`（弯曲轴 `Ry` 严格零阻尼）与 `adjMassWeightFun/adjMassFactor` |
+| `Float8/run_float8_matrix.m` | **Float8 Stage 3–4 批处理主控脚本（2026-12-15 定版更新，15,284 B，SHA-256 `3803ae88…`）**：执行 `.h5` vs `.AH1`（`calcWaveNumber`）与 `K33` 复核、`V0_Still` 门控并切换至 `regularCIC` + `adjMassWeightFun=5.0` 稳态求解（现行精简为 `V1_WL02_A / V2_WL04_A / V3_WL06_A` 核心复跑队列），末尾自动调用后处理 |
+| `Float8/postprocess_float8.m` | **Float8 Stage 5 提取与出图脚本（2026-12-15 新增，14,351 B，SHA-256 `ed8053fb…`）**：整周期谐波拟合提取 8 体心与 9 站 `L/8` 垂向 RAO、7 铰双尺度弯矩（`MN·m/m` & `kgf·m/cm`）、本构与等效性检验并生成 PNG 图 |
+| `Float8/diag_float8_v1_blowup.m` | **Float8 `V1_WL02_A` 发散诊断脚本（2026-12-15 新增，12,537 B，SHA-256 `91897b4e…`）**：初版单频排查脚本（因切至 `regularCIC` + `adjMassWeightFun=5.0` 直接跑通而未再使用） |
+| `Float8/float8-verification-report.md` | **Float8 外部技术路线验证总结与对比报告（2026-12-16 关门定稿，20,554 B，SHA-256 `12697070…`）**：完整梳理 `15/17` 已完赛算例指标、与 Yago & Endo (1996) Fig. 12/14 逐点量化对比与误差溯源、`A vs B1/B2` 铰链位置偏置结论，以及“方法可行、精度可靠”正式结项判定 |
+| `Float8/overlay_fig12_yago1996.png` | **Float8 垂向位移 RAO 像素级叠图（2026-12-16 制作，312,900 B，SHA-256 `59477ead…`）**：将 `A` 组 `λ∞/L = 0.2–1.0` 实跑 9 站位数据严格按坐标轴框直接叠加至 `1996_341.pdf` Fig. 12（`χ = 0°`）原文扫面图 |
+| `Float8/overlay_fig14_yago1996.png` | **Float8 纵向弯矩幅值像素级叠图（2026-12-16 制作，342,971 B，SHA-256 `38d80f7b…`）**：将 `A` 组 `λ∞/L = 0.2–1.0` 实跑 7 铰弯矩（`kgf·m/cm`）严格按坐标轴框直接叠加至 `1996_341.pdf` Fig. 14 原文扫描图 |
+| `Float8/output/float8_summary.txt` | **Float8 批处理汇总文本报告（2026-12-15 13:39 产出，2,529 B，SHA-256 `99a0d302…`）**：全部 15 个已完赛工况的 RAO 端/中值、最大弯矩、界面间隙 `ContMax`、本构误差及 `C vs A` / `SW vs FW` / `A vs B1/B2` 自检摘要 |
+| `Float8/output/float8_summary.json` | **Float8 全精度汇总数据（2026-12-15 13:39 产出，29,115 B，SHA-256 `f59c34af…`）**：15 个已完赛工况的 8 体心/9 站 RAO、7 铰双尺度弯矩及连续性/本构检核 JSON |
+| `Float8/output/float8_rao_stations.csv` | **Float8 9 站位垂向位移 RAO 数据表（2026-12-15 13:39 产出，6,166 B，SHA-256 `29f980ad…`）**：14 组波浪算例 × 9 个 `L/8` 站位的 RAO 整表 |
+| `Float8/output/float8_bending_moments.csv` | **Float8 7 铰纵弯矩数据表（2026-12-15 13:39 产出，6,469 B，SHA-256 `d9e89194…`）**：14 组波浪算例 × 7 道铰的原型 `MN·m/m` 与模型 `kgf·m/cm` 弯矩整表 |
+| `Float8/output/fig1_rao_wavelengths.png` | **Float8 Group A 垂向位移 RAO 波长谱图（2026-12-15 13:54，97,870 B，SHA-256 `3edc6d2d…`）**：`λ∞/L = 0.2–1.0` 五个周期 9 站分布图 |
+| `Float8/output/fig2_bending_moment_dual_axis.png` | **Float8 Group A 纵弯矩双纵轴分布图（2026-12-15 13:53，156,776 B，SHA-256 `2fb908ca…`）**：`λ∞/L = 0.2–1.0` 双尺度弯矩图 |
+| `Float8/output/fig3_hinge_location_ab1b2.png` | **Float8 `V2_WL04` 铰链位置 `A/B1/B2` 对比图（2026-12-15 13:54，94,729 B，SHA-256 `1bdd0ec5…`）**：展示体心偏置下位移近同而弯矩偏移 `29%` 的机理证据 |
 
 ## 结构整理（2026-11-13，旧路径 → 新路径）
 

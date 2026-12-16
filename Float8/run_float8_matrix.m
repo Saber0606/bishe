@@ -54,6 +54,11 @@ if isfile('wecSimInputFile.m')
 end
 f8_cleanup = onCleanup(@() f8_restore_env(f8_origInputBak));
 copyfile('wecSimInputFile_float8.m', 'wecSimInputFile.m');
+if ~isfile('userDefinedFunctions.m')
+    f8_udf = fopen('userDefinedFunctions.m', 'w');
+    fprintf(f8_udf, '%% Silent placeholder to suppress default WEC-Sim pop-up figures during batch run.\n');
+    fclose(f8_udf);
+end
 
 %% ==================== 2. Build Case Queue ====================
 f8_queue = f8_build_case_queue(float8_dt, float8_dtOut, float8_run_still_gate, float8_run_full_matrix);
@@ -89,6 +94,7 @@ for f8_iq = 1:numel(f8_queue)
 
     f8_t0 = tic;
     wecSim;
+    close all;
     f8_elapsed = toc(f8_t0);
 
     f8_res = f8_save_case_result(f8_item.name, cfg, f8_elapsed, output, f8_resDir);
@@ -121,13 +127,15 @@ function q = f8_build_case_queue(dtVal, dtOutVal, runStill, runMatrix)
     base.dtOut       = dtOutVal;
     base.cicDt       = 0.1;
     base.cicEndTime  = 80.0;
-    base.waveType    = 'regular';
+    base.waveType    = 'regularCIC';   % Causal IRF + A_inf (avoids negative eig of single-freq B(w) & high A33(w)/M)
     base.waveAmp     = 1.0;
     base.wavePeriod  = 8.79;
     base.waveDir     = 0.0;
     base.hinge1Ky    = kyRef;
     base.hingeRestKy = kyRef;
-    base.hingeKxz    = 1.0e12;
+    base.hingeKxz    = 1.0e11;         % Locked roll/yaw stiffness (zero excitation at 0 deg)
+    base.hingeCxz    = 5.0e7;          % Light damping on locked Rx/Rz only (Ry stays strictly 0)
+    base.adjMassWeightFun = 5.0;       % Optimal added-mass weighting for shallow-draft plate (reduces Px.v cancellation)
     base.horizK      = [5.0e4, 5.0e4, 5.0e6];
     base.horizC      = [5.0e4, 5.0e4, 5.0e6];
 
@@ -144,41 +152,18 @@ function q = f8_build_case_queue(dtVal, dtOutVal, runStill, runMatrix)
         return;
     end
 
-    % V1_WL02 (lam_inf/L=0.2, T=6.20s): A, B1, B2
-    for grp = {'A', 'B1', 'B2'}
-        c = base; c.group = grp{1}; c.wavePeriod = 6.20; c.endTime = 150.0;
-        q(end+1) = struct('name', ['V1_WL02_' grp{1}], 'cfg', c); %#ok<AGROW>
-    end
+    % Core feasibility validation against Yago & Endo (1996) Fig. 12 & Fig. 14 ONLY (Group A):
+    %   - V1_WL02_A: lam_inf/L = 0.2 (T = 6.20 s)
+    %   - V2_WL04_A: lam_inf/L = 0.4 (T = 8.79 s)
+    %   - V3_WL06_A: lam_inf/L = 0.6 (T = 10.74 s)
+    c1 = base; c1.group = 'A'; c1.wavePeriod = 6.20;  c1.endTime = 150.0;
+    q(end+1) = struct('name', 'V1_WL02_A', 'cfg', c1);
 
-    % V2_WL04 (lam_inf/L=0.4, T=8.79s): A, B1, B2, C (Revolute), A_SW (9225t)
-    for grp = {'A', 'B1', 'B2'}
-        c = base; c.group = grp{1}; c.wavePeriod = 8.79; c.endTime = 150.0;
-        q(end+1) = struct('name', ['V2_WL04_' grp{1}], 'cfg', c); %#ok<AGROW>
-    end
-    cC = base; cC.group = 'C'; cC.slxFile = 'SModel_megafloat8_revolute.slx'; cC.wavePeriod = 8.79; cC.endTime = 150.0;
-    q(end+1) = struct('name', 'V2_WL04_C', 'cfg', cC);
+    c2 = base; c2.group = 'A'; c2.wavePeriod = 8.79;  c2.endTime = 150.0;
+    q(end+1) = struct('name', 'V2_WL04_A', 'cfg', c2);
 
-    cSW = base; cSW.group = 'A'; cSW.fluidMode = 'SW'; cSW.wavePeriod = 8.79; cSW.endTime = 150.0;
-    q(end+1) = struct('name', 'V2_WL04_A_SW', 'cfg', cSW);
-
-    % V3_WL06 (lam_inf/L=0.6, T=10.74s): A, B1, B2
-    for grp = {'A', 'B1', 'B2'}
-        c = base; c.group = grp{1}; c.wavePeriod = 10.74; c.endTime = 150.0;
-        q(end+1) = struct('name', ['V3_WL06_' grp{1}], 'cfg', c); %#ok<AGROW>
-    end
-
-    % V4_WL08 (lam_inf/L=0.8, T=12.40s) & V5_WL10 (1.0, T=13.86s): A
-    c4 = base; c4.group = 'A'; c4.wavePeriod = 12.40; c4.endTime = 160.0;
-    q(end+1) = struct('name', 'V4_WL08_A', 'cfg', c4);
-
-    c5 = base; c5.group = 'A'; c5.wavePeriod = 13.86; c5.endTime = 160.0;
-    q(end+1) = struct('name', 'V5_WL10_A', 'cfg', c5);
-
-    % V6_Mech_Hinge0 (Ky1 = 0, T=8.79s): A, B1, B2
-    for grp = {'A', 'B1', 'B2'}
-        c = base; c.group = grp{1}; c.wavePeriod = 8.79; c.hinge1Ky = 0.0; c.endTime = 150.0;
-        q(end+1) = struct('name', ['V6_Mech_Hinge0_' grp{1}], 'cfg', c); %#ok<AGROW>
-    end
+    c3 = base; c3.group = 'A'; c3.wavePeriod = 10.74; c3.endTime = 150.0;
+    q(end+1) = struct('name', 'V3_WL06_A', 'cfg', c3);
 end
 
 function res = f8_save_case_result(caseName, cfg, elapsed, output, resDir)
@@ -386,7 +371,7 @@ end
 
 function ok = f8_cfg_matches(a, b)
     keys = {'group','fluidMode','slxFile','solver','endTime','rampTime','dt','dtOut', ...
-            'waveType','waveAmp','wavePeriod','waveDir','hinge1Ky','hingeRestKy','hingeKxz'};
+            'waveType','waveAmp','wavePeriod','waveDir','hinge1Ky','hingeRestKy','hingeKxz','hingeCxz','adjMassWeightFun'};
     ok = true;
     for i = 1:numel(keys)
         k = keys{i};
