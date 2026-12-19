@@ -1,6 +1,6 @@
 # 文件清单
 
-仓库按阶段编号组织（结构图见 `README.md` 的「仓库结构」一节）。本表按当前路径登记仓库文件树内的全部 183 个条目（含 3 个待网页上传的 16 体二进制文件；对应实际 213 个受跟踪文件，含同组 `.docx/.pdf` 及补盖 `.dat/.AH1` 合并登记行），另有 3 组大文件以 Release 附件存放（见文末）。
+仓库按阶段编号组织（结构图见 `README.md` 的「仓库结构」一节）。本表按当前路径登记仓库文件树内的全部 184 个条目（含 3 个待网页上传的 16 体二进制文件；对应实际 214 个受跟踪文件，含同组 `.docx/.pdf` 及补盖 `.dat/.AH1` 合并登记行），另有 3 组大文件以 Release 附件存放（见文末）。
 
 入仓通道说明（2026-11-13 起，Saber 定：毕设相关文件一律入仓）：文本文件走连接器快照推送；二进制文件 ≤25 MB 走 GitHub 网页上传；超过 25 MB 的走 Release 附件。原先因文本通道限制未入仓的二进制文件已于 2026-11-13 全部补齐。
 
@@ -241,6 +241,7 @@
 | `Float8/output/fig1_rao_wavelengths.png` | **Float8 Group A 垂向位移 RAO 波长谱图（2026-12-15 13:54，97,870 B，SHA-256 `3edc6d2d…`）**：`λ∞/L = 0.2–1.0` 五个周期 9 站分布图 |
 | `Float8/output/fig2_bending_moment_dual_axis.png` | **Float8 Group A 纵弯矩双纵轴分布图（2026-12-15 13:53，156,776 B，SHA-256 `2fb908ca…`）**：`λ∞/L = 0.2–1.0` 双尺度弯矩图 |
 | `Float8/output/fig3_hinge_location_ab1b2.png` | **Float8 `V2_WL04` 铰链位置 `A/B1/B2` 对比图（2026-12-15 13:54，94,729 B，SHA-256 `1bdd0ec5…`）**：展示体心偏置下位移近同而弯矩偏移 `29%` 的机理证据 |
+| `Float8/check_float8_cic_vs_reg.m` | **Float8 `regular` vs `regularCIC` 误差溯源核查脚本（2026-12-19 新增，13,800 B，SHA-256 `35426e1b…`）**：零重跑 AQWA，检验 `BEMIO` Ogilvie 截断误差，并在 `V2_WL04_A / V3_WL06_A` 上同表对照 `regular`（单频精确 `A/B`）、`regularCIC (100 s, 0.05 s)` 与 `FD_exact` 参考解，不覆盖原 `float8_results/` |
 
 ## 结构整理（2026-11-13，旧路径 → 新路径）
 
