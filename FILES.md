@@ -247,6 +247,8 @@
 | `Float8/patch_float8_h5_ainf_log.txt` | **Float8 `Ainf` 修正实跑日志（2026-12-20 10:52 产出，3,256 B，SHA-256 `64b77e78…`）**：记录 `Ainf33/ρ: 1.6729e5 → 4.2233e5 m³`、`A33` 重构误差降至 `-0.30%~+1.46%`、回读误差 `0.000e+00` 与 `min eig > 0` |
 | `Float8/run_float8_v4v5.m` | **Float8 补跑 `V4_WL08_A / V5_WL10_A` 精简脚本（2026-12-20 新增，6,640 B，SHA-256 `74f17f44…`）**：校验补丁版 `.h5` 后补跑 `T=12.40 / 13.86 s` 并自动刷新 `postprocess_float8` |
 | `Float8/run_float8_v4v5_log.txt` | **Float8 `V4/V5` 补跑启动日志（2026-12-20 12:00，435 B，SHA-256 `91bf7ee3…`）**：记录 `H5 total Ainf33/rho = 4.2233e+05 m³` 校验通过（完整 CSV 已随批处理刷新归档） |
+| `Float8/plot_wecsim_native_figs.m` | **Float8 MATLAB 原生时域响应出图脚本（2026-12-20 新增）**：直接从 `float8_results/V{1..5}_WL*_A.mat` 弹窗并保存 `body_response` / `joint_loads` / `steady_all_bodies_hinges` 原生时域曲线（无需重跑仿真） |
+| `Float8/output/float8_native_figs/*.png` | **Float8 `V1–V5` 原生 MATLAB 时域响应图（2026-12-20，11 张 PNG，共 3.0 MB）**：涵盖 `V1_WL02_A .. V5_WL10_A` 全部垂荡/纵摇/弯矩/剪力时域曲线与 `V2_WL04_A` 全 8 体/7 铰末 4 周期稳态放大图（供组会原图展示；同名 `.fig` 约 16 MB 留本地未入仓） |
 
 ## 结构整理（2026-11-13，旧路径 → 新路径）
 
