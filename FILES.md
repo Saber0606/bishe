@@ -216,7 +216,7 @@
 | 仓库路径 | 来源 / 说明 |
 |---|---|
 | `Float8/Mega-Float 8体分段平板水弹性与铰链位置对照验证任务计划书.md` | **外部基准验证任务计划书（现行版 `v3.1`，2026-12-14 下午定版，19,528 B，SHA-256 `a4518a5b…`）**：回归 Yago & Endo (1996) 纯平板淡水水槽自然平衡基准（`ρ=1,000`、`9,000 t`、`EI=4.835×10¹¹`、Fig. 12/14 双指标与 `28.57 MN·m/m`），修正 `v3.0` 残留的 `3.75 m` 网格回退、`9` 站 `L/8` 测点（含 `±150 m`）及 `2+7` 模态计数，并锁定共用 `.h5` 复用方案 |
-| `Float8/PROGRESS.md` | **Float8 独立进度记录（2026-12-16 关门更新，8,528 B，SHA-256 `08f45fe8…`）**：同步记录 Stage 3–5 全链路稳定化通过、`15/17` 实跑汇总结项与转向主课题阶段 5 |
+| `Float8/PROGRESS.md` | **Float8 独立进度记录（2026-12-20 `Ainf` 闭环更新，10,430 B，SHA-256 `943bfbf6…`）**：同步记录 `Ainf` Ogilvie 修正、5/5 波长高精闭环与转向主课题阶段 5 |
 | `Float8/1996_341.pdf` | **Yago & Endo (1996) 原文 PDF（2026-12-14 入仓，1,678,430 B，12 页，SHA-256 `40ca4f9e…`）**：*浅喫水箱形浮体の波浪中弾性応答について—大型模型による水槽試験—*（日本造船学会論文集 Vol. 180, pp. 341–352），Mega-Float 300×60×2 m（1/30.77 VL10 模型）位移 Fig. 12 与实测弯矩 Fig. 14 原始实验出处 |
 | `Float8/gen_megafloat_8body_dat.py` | **Mega-Float 8 体 AQWA 输入生成脚本（2026-12-14，11,325 B，SHA-256 `e20e0645…`）**：程序化生成 `1.50×1.50 m` 均匀网格、8 体独立节点集、`02PMAS` 与 `06FDR1..8`（`40` 频点 `0.05–2.00 rad/s`）的 80 列 ASCII `.dat` |
 | `Float8/megafloat_8body.dat` | **Mega-Float 8 体 HYDI 定版输入 Deck（2026-12-14 重生成并实跑，2,277,248 B，34,691 行，SHA-256 `f6126a59…`）**：300×60×2 m（吃水 0.50 m）等分 8 段、`1.50 m` 均匀精网格（`17,558` 节点、`8,480` `DIFF`、`8,480` `DRY`、`8` `PMAS`；`SharedNodes=0`、`BadNormals=0`）、`40` 频点 `0.0500–2.0000 rad/s`（含 `0.5851 / 0.7148 / 1.0134 / 1.4334`） |
@@ -231,17 +231,22 @@
 | `Float8/run_float8_matrix.m` | **Float8 Stage 3–4 批处理主控脚本（2026-12-15 定版更新，15,284 B，SHA-256 `3803ae88…`）**：执行 `.h5` vs `.AH1`（`calcWaveNumber`）与 `K33` 复核、`V0_Still` 门控并切换至 `regularCIC` + `adjMassWeightFun=5.0` 稳态求解（现行精简为 `V1_WL02_A / V2_WL04_A / V3_WL06_A` 核心复跑队列），末尾自动调用后处理 |
 | `Float8/postprocess_float8.m` | **Float8 Stage 5 提取与出图脚本（2026-12-15 新增，14,351 B，SHA-256 `ed8053fb…`）**：整周期谐波拟合提取 8 体心与 9 站 `L/8` 垂向 RAO、7 铰双尺度弯矩（`MN·m/m` & `kgf·m/cm`）、本构与等效性检验并生成 PNG 图 |
 | `Float8/diag_float8_v1_blowup.m` | **Float8 `V1_WL02_A` 发散诊断脚本（2026-12-15 新增，12,537 B，SHA-256 `91897b4e…`）**：初版单频排查脚本（因切至 `regularCIC` + `adjMassWeightFun=5.0` 直接跑通而未再使用） |
-| `Float8/float8-verification-report.md` | **Float8 外部技术路线验证总结与对比报告（2026-12-16 关门定稿，20,554 B，SHA-256 `12697070…`）**：完整梳理 `15/17` 已完赛算例指标、与 Yago & Endo (1996) Fig. 12/14 逐点量化对比与误差溯源、`A vs B1/B2` 铰链位置偏置结论，以及“方法可行、精度可靠”正式结项判定 |
-| `Float8/overlay_fig12_yago1996.png` | **Float8 垂向位移 RAO 像素级叠图（2026-12-16 制作，312,900 B，SHA-256 `59477ead…`）**：将 `A` 组 `λ∞/L = 0.2–1.0` 实跑 9 站位数据严格按坐标轴框直接叠加至 `1996_341.pdf` Fig. 12（`χ = 0°`）原文扫面图 |
-| `Float8/overlay_fig14_yago1996.png` | **Float8 纵向弯矩幅值像素级叠图（2026-12-16 制作，342,971 B，SHA-256 `38d80f7b…`）**：将 `A` 组 `λ∞/L = 0.2–1.0` 实跑 7 铰弯矩（`kgf·m/cm`）严格按坐标轴框直接叠加至 `1996_341.pdf` Fig. 14 原文扫描图 |
+| `Float8/float8-verification-report.md` | **Float8 外部技术路线验证总结与对比报告（2026-12-20 `Ainf` 修正定稿，22,183 B，SHA-256 `ae462eea…`）**：完整记录 5/5 波长 `Ainf` 修正定版表、对 `FD_exact (AH1)` `0.0007–0.0026` RAO 闭环、与 Yago & Endo (1996) Fig. 12/14 叠图对比及 `A vs B1/B2` 位置偏置结论 |
+| `Float8/overlay_fig12_yago1996.png` | **Float8 垂向位移 RAO 像素级叠图（2026-12-20 5/5 修正定版，342,876 B，SHA-256 `a9d59d57…`）**：同图叠加灰虚线（补丁前）、蓝虚线（`FD_exact`）与红实线（补丁后 WEC-Sim 5/5）至 `1996_341.pdf` Fig. 12 原文扫描图 |
+| `Float8/overlay_fig14_yago1996.png` | **Float8 纵向弯矩幅值像素级叠图（2026-12-20 5/5 修正定版，366,548 B，SHA-256 `742e5cb4…`）**：同图叠加灰虚线（补丁前）、蓝虚线（`FD_exact`）与红实线（补丁后 WEC-Sim 5/5）至 `1996_341.pdf` Fig. 14 原文扫描图 |
 | `Float8/output/float8_summary.txt` | **Float8 批处理汇总文本报告（2026-12-15 13:39 产出，2,529 B，SHA-256 `99a0d302…`）**：全部 15 个已完赛工况的 RAO 端/中值、最大弯矩、界面间隙 `ContMax`、本构误差及 `C vs A` / `SW vs FW` / `A vs B1/B2` 自检摘要 |
 | `Float8/output/float8_summary.json` | **Float8 全精度汇总数据（2026-12-15 13:39 产出，29,115 B，SHA-256 `f59c34af…`）**：15 个已完赛工况的 8 体心/9 站 RAO、7 铰双尺度弯矩及连续性/本构检核 JSON |
-| `Float8/output/float8_rao_stations.csv` | **Float8 9 站位垂向位移 RAO 数据表（2026-12-15 13:39 产出，6,166 B，SHA-256 `29f980ad…`）**：14 组波浪算例 × 9 个 `L/8` 站位的 RAO 整表 |
-| `Float8/output/float8_bending_moments.csv` | **Float8 7 铰纵弯矩数据表（2026-12-15 13:39 产出，6,469 B，SHA-256 `d9e89194…`）**：14 组波浪算例 × 7 道铰的原型 `MN·m/m` 与模型 `kgf·m/cm` 弯矩整表 |
+| `Float8/output/float8_rao_stations.csv` | **Float8 9 站位垂向位移 RAO 数据表（2026-12-20 更新，6,168 B，SHA-256 `4e8b8bed…`）**：含 5/5 补丁后 `V1–V5` Group A（与 `FD_exact` 差 `0.0007–0.0026`）及 9 组补丁前辅助缓存参考 |
+| `Float8/output/float8_bending_moments.csv` | **Float8 7 铰纵弯矩数据表（2026-12-20 更新，6,469 B，SHA-256 `2bef9eae…`）**：含 5/5 补丁后 `V1–V5` Group A（与 `FD_exact` 差 `0.0067–0.0133 kgf·m/cm`）及 9 组补丁前辅助缓存参考 |
 | `Float8/output/fig1_rao_wavelengths.png` | **Float8 Group A 垂向位移 RAO 波长谱图（2026-12-15 13:54，97,870 B，SHA-256 `3edc6d2d…`）**：`λ∞/L = 0.2–1.0` 五个周期 9 站分布图 |
 | `Float8/output/fig2_bending_moment_dual_axis.png` | **Float8 Group A 纵弯矩双纵轴分布图（2026-12-15 13:53，156,776 B，SHA-256 `2fb908ca…`）**：`λ∞/L = 0.2–1.0` 双尺度弯矩图 |
 | `Float8/output/fig3_hinge_location_ab1b2.png` | **Float8 `V2_WL04` 铰链位置 `A/B1/B2` 对比图（2026-12-15 13:54，94,729 B，SHA-256 `1bdd0ec5…`）**：展示体心偏置下位移近同而弯矩偏移 `29%` 的机理证据 |
 | `Float8/check_float8_cic_vs_reg.m` | **Float8 `regular` vs `regularCIC` 误差溯源核查脚本（2026-12-19 新增，13,800 B，SHA-256 `35426e1b…`）**：零重跑 AQWA，检验 `BEMIO` Ogilvie 截断误差，并在 `V2_WL04_A / V3_WL06_A` 上同表对照 `regular`（单频精确 `A/B`）、`regularCIC (100 s, 0.05 s)` 与 `FD_exact` 参考解，不覆盖原 `float8_results/` |
+| `Float8/check_float8_cic_vs_reg_log.txt` | **Float8 Ogilvie 截断诊断日志（2026-12-19 22:41 产出，1,074 B，SHA-256 `21072ad0…`）**：实锤 `Ainf33_tot/ρ = 1.6729e5 m³`（重构误差 `-70.71%~-77.24%`）与 `A55` 正常（`-0.20%~-0.57%`） |
+| `Float8/patch_float8_h5_ainf.m` | **Float8 `.h5` `Ainf` Ogilvie 修正脚本（2026-12-20 新增，11,988 B，SHA-256 `0318d161…`）**：自动备份原 `.h5`，仅以 `0.40–1.50 rad/s`（27 频点中位数 + 对称化）Ogilvie 恒等式更新 `/body1..8/hydro_coeffs/added_mass/inf_freq` 并校验正定性与回读 |
+| `Float8/patch_float8_h5_ainf_log.txt` | **Float8 `Ainf` 修正实跑日志（2026-12-20 10:52 产出，3,256 B，SHA-256 `64b77e78…`）**：记录 `Ainf33/ρ: 1.6729e5 → 4.2233e5 m³`、`A33` 重构误差降至 `-0.30%~+1.46%`、回读误差 `0.000e+00` 与 `min eig > 0` |
+| `Float8/run_float8_v4v5.m` | **Float8 补跑 `V4_WL08_A / V5_WL10_A` 精简脚本（2026-12-20 新增，6,640 B，SHA-256 `74f17f44…`）**：校验补丁版 `.h5` 后补跑 `T=12.40 / 13.86 s` 并自动刷新 `postprocess_float8` |
+| `Float8/run_float8_v4v5_log.txt` | **Float8 `V4/V5` 补跑启动日志（2026-12-20 12:00，435 B，SHA-256 `91bf7ee3…`）**：记录 `H5 total Ainf33/rho = 4.2233e+05 m³` 校验通过（完整 CSV 已随批处理刷新归档） |
 
 ## 结构整理（2026-11-13，旧路径 → 新路径）
 

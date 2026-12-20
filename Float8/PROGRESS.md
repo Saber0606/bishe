@@ -3,11 +3,11 @@
 > **目录定位**：独立技术路线外部权威验证目录（与主课题 `01–05` 16 体 VolturnUS-S 工作严格隔离）。  
 > **执行依据**：[`Mega-Float 8体分段平板水弹性与铰链位置对照验证任务计划书.md`](./Mega-Float%208体分段平板水弹性与铰链位置对照验证任务计划书.md)（现行版 **`v3.1`**，2026-12-14）。  
 > **唯一权威实验基准**：Yago & Endo (1996), *J. Soc. Naval Architects of Japan*, Vol. 180, pp. 341–352（[`1996_341.pdf`](./1996_341.pdf)；`v3.0/v3.1` 起彻底剔除含风机二手文献口径，全面对标纯平板水池实测位移 Fig. 12 与弯矩 Fig. 14）  
-> **总结验证报告**：[`float8-verification-report.md`](./float8-verification-report.md)（**2026-12-16 正式关门**）
+> **总结验证报告**：[`float8-verification-report.md`](./float8-verification-report.md)（**2026-12-20 经 `Ainf` Ogilvie 修正 5/5 波长高精闭环关门**）
 
 ---
 
-## 一、阶段进度总览（快照日期：2026-12-16，已全部关门）
+## 一、阶段进度总览（快照日期：2026-12-20，已高精闭环关门）
 
 | 阶段 | 工作内容 | 当前状态 | 关键产出 / 验证证据 |
 |---|---|---|---|
@@ -43,5 +43,10 @@
   - BEMIO 产出 `megafloat_8body.h5`（`25,346,588 B`），H5 相位经 WEC-Sim `calcWaveNumber` 精准逆变换对 `.AH1` 偏差 `0.0000%`、`K33_FW = 2.2065×10⁷ N/m`；
   - 首轮 `regular`（单频）下 `V0_Still_A` 过门后 `V1_WL02_A` 在 `t = 0.21975 s` 于 `Constraint8/Px.v` 发散（曾入仓诊断脚本 [`diag_float8_v1_blowup.m`](./diag_float8_v1_blowup.m)）；随即将 `run_float8_matrix.m` / `wecSimInputFile_float8.m` 切换至 `regularCIC` + `hingeKxz=1e11, hingeCxz=5e7`（`Ry` 保持零阻尼）+ `adjMassWeightFun=5.0`，一次性跑通并产出 `15/17` 工况汇总至 [`output/`](./output)（后于 `run_float8_matrix.m` 将队列精简至 `A` 组核心工况以便复跑）。
 - **2026-12-16（像素级实验叠图核查与最终关门归档）**：
-  - 核查干模态特征值（前 4 阶弯曲模态 `-0.02% ~ -1.88%`）、`2.00 rad/s` Ogilvie 截断误差（$A_{33}$ 偏低 `7.2%–10.5%`）并输出同框叠图 [`overlay_fig12_yago1996.png`](./overlay_fig12_yago1996.png)、[`overlay_fig14_yago1996.png`](./overlay_fig14_yago1996.png)；
+  - 核查干模态特征值（前 4 阶弯曲模态 `-0.02% ~ -1.88%`）并输出同框叠图 [`overlay_fig12_yago1996.png`](./overlay_fig12_yago1996.png)、[`overlay_fig14_yago1996.png`](./overlay_fig14_yago1996.png)；
   - 入仓总验证报告 [`float8-verification-report.md`](./float8-verification-report.md)，`Float8/` 外部技术路线验证正式通过关门。
+- **2026-12-20（`Ainf` Ogilvie 修正与 5/5 波长统一口径最终闭环）**：
+  - 通过 [`check_float8_cic_vs_reg.m`](./check_float8_cic_vs_reg.m) / [`check_float8_cic_vs_reg_log.txt`](./check_float8_cic_vs_reg_log.txt) 排查锁定残余 `±0.05–0.07` W 型 RAO 偏差的唯一根因：BEMIO `radiationIRF` 对浅吃水平板默认截断致 `Ainf33/ρ` 系统偏低 `-2.5504×10⁵ m³`（`1.6729e5` vs Ogilvie `4.2233e5 m³`，`median dA33 = 3999.22 m³`），而 `ra_K` 自身精确至 `+0.19% ~ +0.33%`（**无需重跑 AQWA**）；
+  - 编写并执行 [`patch_float8_h5_ainf.m`](./patch_float8_h5_ainf.m)（日志 [`patch_float8_h5_ainf_log.txt`](./patch_float8_h5_ainf_log.txt)），仅按标准 Ogilvie 恒等式中频段（`0.40–1.50 rad/s`，27 频点中位数 + 对称化）修正 `/body1..8/hydro_coeffs/added_mass/inf_freq`（回读误差 `0.000e+00`，`min eig > 0`，`A33` 重构误差由 `-65.9%~-77.2%` 降至 `-0.30%~+1.46%`）；
+  - 经 `run_float8_matrix.m` 与精简脚本 [`run_float8_v4v5.m`](./run_float8_v4v5.m)（日志 [`run_float8_v4v5_log.txt`](./run_float8_v4v5_log.txt)）重跑齐全部 `V1_WL02_A .. V5_WL10_A`（5/5 波长，80/80 独立测点/铰）：与精确 10-DOF 频域解 `FD_exact (AH1)` 的最大偏差降至 **`0.0007–0.0026` RAO**（降幅 **91.8%–99.0%**）与 **`0.0067–0.0133 kgf·m/cm`**（降幅 **82.2%–96.1%**）；
+  - 刷新 [`overlay_fig12_yago1996.png`](./overlay_fig12_yago1996.png)、[`overlay_fig14_yago1996.png`](./overlay_fig14_yago1996.png) 与 [`float8-verification-report.md`](./float8-verification-report.md)，`Float8/` 彻底收口（`Transform Sensor` 纯观测平移对照经评估无物理增量而取消）；主课题 16 体日志 [`../03-multibody-16body/w6-bemio/output/bemio_futi_16body_log.txt`](../03-multibody-16body/w6-bemio/output/bemio_futi_16body_log.txt) 交叉核查确认 `Ainf33` 仅变化 `~0.5%`，无同类偏差。

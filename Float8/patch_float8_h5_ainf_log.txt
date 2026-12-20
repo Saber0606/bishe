@@ -1,0 +1,43 @@
+========================================================================
+Float8 H5 Ainf Ogilvie Patch | 2026-12-20 10:52:34
+MATLAB 25.1.0.2973910 (R2025a) Update 1 | Dir: E:\S\科研\毕设\model\Float8
+========================================================================
+
+[Backup] Created one-time backup: .\megafloat_8body_orig_before_ainf_patch.h5 (25346588 B)
+[Band] Using 27 frequencies in [0.4000 .. 1.5000] rad/s (median across band)
+[Sym] Ainf rel asymmetry: orig=1.553e-03 | med_raw=1.612e-03 | patched=0.000e+00
+
+--- [Diagnostics] dA = Ainf_new - Ainf_orig (normalized by rho) ---
+  1-1 (Surge) | oldSum=+4.3046e+01 | newSum=+4.5953e+01 | dSum=+2.9066e+00 | max|dA|=     2.38 | medSpread=0.00
+  2-2 (Sway)  | oldSum=+2.1609e+02 | newSum=+2.3066e+02 | dSum=+1.4561e+01 | max|dA|=     1.77 | medSpread=0.11
+  3-3 (Heave) | oldSum=+1.6729e+05 | newSum=+4.2233e+05 | dSum=+2.5504e+05 | max|dA|=  4181.02 | medSpread=154.14
+  4-4 (Roll)  | oldSum=+4.9978e+07 | newSum=+5.0426e+07 | dSum=+4.4816e+05 | max|dA|= 40550.82 | medSpread=11831.51
+  5-5 (Pitch) | oldSum=+9.0051e+06 | newSum=+9.0602e+06 | dSum=+5.5071e+04 | max|dA|=  9757.37 | medSpread=3487.28
+  6-6 (Yaw)   | oldSum=+3.7442e+04 | newSum=+3.9823e+04 | dSum=+2.3808e+03 | max|dA|=   611.65 | medSpread=28.88
+  3-5 (H-P)   | oldSum=+1.7997e+00 | newSum=+3.1478e+00 | dSum=+1.3481e+00 | max|dA|=   394.56 | medSpread=444.56
+  1-3 (Su-H)  | oldSum=-4.2633e-04 | newSum=+4.1644e-03 | dSum=+4.5907e-03 | max|dA|=    82.52 | medSpread=0.00
+  1-5 (Su-P)  | oldSum=+1.3972e+03 | newSum=+1.9718e+03 | dSum=+5.7463e+02 | max|dA|=   253.84 | medSpread=0.00
+  2-4 (Sw-R)  | oldSum=-1.6123e+04 | newSum=-2.2587e+04 | dSum=-6.4645e+03 | max|dA|=   683.29 | medSpread=38.94
+  2-6 (Sw-Y)  | oldSum=+1.6103e-03 | newSum=-1.0389e-03 | dSum=-2.6492e-03 | max|dA|=     0.34 | medSpread=1.00
+  4-6 (R-Y)   | oldSum=-1.8010e+00 | newSum=-9.4001e-01 | dSum=+8.6102e-01 | max|dA|=  2567.79 | medSpread=376.74
+
+--- [Verification] Ogilvie A(w) & B(w) Reconstruction (orig vs patched) ---
+  w=0.4500: A33 err -65.94% -> +1.46% | A55 err -0.08% -> +0.48% | B33(true) err +0.65%
+  w=0.5000: A33 err -67.75% -> +1.18% | A55 err -0.19% -> +0.37% | B33(true) err +0.11%
+  w=0.5851: A33 err -70.71% -> +0.36% | A55 err -0.20% -> +0.37% | B33(true) err +0.33%
+  w=0.7148: A33 err -74.07% -> -0.06% | A55 err -0.32% -> +0.25% | B33(true) err +0.22%
+  w=1.0134: A33 err -77.24% -> -0.30% | A55 err -0.57% -> +0.02% | B33(true) err +0.19%
+
+[Stability] min eig(M + 1000*Ainf): orig=1.1250e+06 -> patched=1.1250e+06 kg (min eig(Ainf_new)=-1.0975e-10)
+
+--- [Write H5] Updating /body1..8/hydro_coeffs/added_mass/inf_freq ---
+[Write H5] All 8 bodies updated (layout: [48x6] transposed, class: double).
+[Read-back] Max diff = 0.000e+00 | H5 total Ainf33/rho = 4.2233e+05 m^3 (was 1.6729e+05 m^3)
+[Sidecar] Saved megafloat_8body_hydro_ainf_patched.mat (original hydro.mat untouched).
+
+=== PATCH COMPLETE ===
+Next steps:
+  1. Move old float8_results/ aside (e.g. copyfile('float8_results','float8_results_orig_ainf'))
+     or set float8_skip_existing = false in run_float8_matrix.m
+  2. Re-run >> run_float8_matrix (suggest V1_WL02_A .. V5_WL10_A)
+  3. Return patch_float8_h5_ainf_log.txt + updated output/ for final overlay check.
